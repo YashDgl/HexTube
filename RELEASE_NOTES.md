@@ -36,3 +36,7 @@ Upgrading from **YouTube Desktop**? Your sign-in, settings, and offline download
 
 ## Security
 Report vulnerabilities privately via GitHub Security Advisories — see `SECURITY.md`.
+
+## Code signing policy
+Free code signing provided by SignPath.io, certificate by SignPath Foundation (subject to project approval).
+

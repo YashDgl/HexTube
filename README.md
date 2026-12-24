@@ -153,6 +153,10 @@ screenshots/        generated UI reference captures
 - [PRIVACY.md](PRIVACY.md) · [TERMS.md](TERMS.md)
 - [RELEASE_NOTES.md](RELEASE_NOTES.md) — v1.0.0 notes and SHA-256 checksums
 
+## Code signing policy
+
+Free code signing for qualifying open-source releases is provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), once the project is approved. Signed builds are produced from the tagged source in this repository via GitHub Actions.
+
 ## License
 
 MIT. Bundled third-party components keep their own licenses:
