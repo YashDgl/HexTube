@@ -26,7 +26,10 @@ app.whenReady().then(async () => {
   });
   const errors = [];
   win.webContents.on('console-message', (event, level, message) => { if (level >= 2) errors.push(message); });
-  const offlineDir = path.join(process.env.APPDATA || '', 'YouTube Desktop', 'offline');
+  const baseData = process.env.APPDATA || '';
+  const offlineDir = ['HexTube', 'YouTube Desktop']
+    .map((name) => path.join(baseData, name, 'offline'))
+    .find((dir) => fs.existsSync(dir)) || path.join(baseData, 'HexTube', 'offline');
   const sample = fs.existsSync(offlineDir)
     ? fs.readdirSync(offlineDir).find((name) => /\.(mp4|mkv|webm)$/i.test(name))
     : null;

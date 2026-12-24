@@ -33,7 +33,7 @@
   const EMPTY_COPY = {
     all: {
       title: 'No downloads yet',
-      html: 'Open a video in YouTube Desktop and press <kbd>Ctrl</kbd>+<kbd>D</kbd>, or use the download button in the toolbar.',
+      html: 'Open a video in HexTube and press <kbd>Ctrl</kbd>+<kbd>D</kbd>, or use the download button in the toolbar.',
     },
     active: {
       title: 'Nothing downloading',
@@ -353,8 +353,8 @@
     if (counts.finished === 0) resetClearConfirm();
 
     document.title = counts.active > 0
-      ? `(${counts.active}) Downloads - YouTube Desktop`
-      : 'Downloads - YouTube Desktop';
+      ? `(${counts.active}) Downloads - HexTube`
+      : 'Downloads - HexTube';
 
     refreshEmpty();
   }

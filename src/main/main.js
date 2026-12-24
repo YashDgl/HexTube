@@ -45,8 +45,8 @@ const {
   clearAuthCookies,
 } = require('./browser-login');
 
-const APP_ID = 'com.tubedesk.youtube';
-const APP_NAME = 'YouTube Desktop';
+const APP_ID = 'com.hextube.app';
+const APP_NAME = 'HexTube';
 const HOME_URL = 'https://www.youtube.com/';
 const TOOLBAR_HEIGHT = 48;
 const ROOT = path.join(__dirname, '..', '..');
@@ -54,6 +54,25 @@ const PRELOAD_DIR = path.join(__dirname, '..', 'preload');
 const RENDERER_DIR = path.join(__dirname, '..', 'renderer');
 const ASSETS_DIR = path.join(ROOT, 'assets');
 const BIN_DIR = app.isPackaged ? path.join(process.resourcesPath, 'bin') : path.join(ROOT, 'bin');
+// Migrate existing signed-in profile, settings and offline downloads from the
+// previous "YouTube Desktop" name so renaming never loses user data.
+const LEGACY_USERDATA_NAME = 'YouTube Desktop';
+const USERDATA_DIR = path.join(app.getPath('appData'), APP_NAME);
+const LEGACY_USERDATA_DIR = path.join(app.getPath('appData'), LEGACY_USERDATA_NAME);
+const overrideArg = process.argv.find((arg) => arg.startsWith('--user-data-dir='));
+if (overrideArg) {
+  app.setPath('userData', path.resolve(overrideArg.slice('--user-data-dir='.length)));
+} else {
+  if (!fs.existsSync(USERDATA_DIR) && fs.existsSync(LEGACY_USERDATA_DIR)) {
+    try {
+      fs.cpSync(LEGACY_USERDATA_DIR, USERDATA_DIR, { recursive: true });
+    } catch (err) {
+      console.warn('[hextube] Could not migrate old profile:', err.message);
+    }
+  }
+  app.setPath('userData', USERDATA_DIR);
+}
+
 const IS_DEV = process.argv.includes('--dev');
 const SMOKE_TEST = process.argv.includes('--smoke-test');
 const SCREENSHOT = process.argv.includes('--screenshot');
@@ -113,7 +132,7 @@ function bootstrap() {
 
   app.whenReady().then(onReady).catch((err) => {
     console.error('[main] Fatal startup error:', err);
-    dialog.showErrorBox('YouTube Desktop could not start', String(err && err.stack ? err.stack : err));
+    dialog.showErrorBox('HexTube could not start', String(err && err.stack ? err.stack : err));
     app.quit();
   });
 
@@ -816,7 +835,7 @@ function startBrowserSignIn(rawUrl) {
     if (Notification.isSupported()) {
       new Notification({
         title: 'Sign in to YouTube',
-        body: 'Complete sign-in in the browser window. YouTube Desktop will update automatically.',
+        body: 'Complete sign-in in the browser window. HexTube will update automatically.',
         icon: path.join(ASSETS_DIR, 'icon.png'),
         silent: true,
       }).show();
@@ -1130,7 +1149,7 @@ async function showAppMenu() {
     { label: 'Open current page in browser', click: openCurrentInBrowser },
     { label: 'Reload', accelerator: 'Ctrl+R', click: reloadPage },
     { type: 'separator' },
-    { label: 'About YouTube Desktop', click: showAbout },
+    { label: 'About HexTube', click: showAbout },
     { label: 'Quit', accelerator: 'Alt+F4', click: quitApp },
   ];
   Menu.buildFromTemplate(template).popup({ window: mainWindow });
@@ -1221,8 +1240,8 @@ function showAbout() {
   ].join('\n');
   dialog.showMessageBox(mainWindow, {
     type: 'info',
-    title: 'About YouTube Desktop',
-    message: 'YouTube Desktop',
+    title: 'About HexTube',
+    message: 'HexTube',
     detail,
     buttons: ['OK'],
     noLink: true,
@@ -1303,7 +1322,7 @@ function openDownloadsWindow() {
     parent: mainWindow || undefined,
     show: false,
     backgroundColor: '#0f0f0f',
-    title: 'Downloads - YouTube Desktop',
+    title: 'Downloads - HexTube',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#0f0f0f', symbolColor: '#f1f1f1', height: 44 },
     roundedCorners: true,
@@ -1432,7 +1451,7 @@ function openSettingsWindow() {
     parent: mainWindow || undefined,
     show: false,
     backgroundColor: '#0f0f0f',
-    title: 'Settings - YouTube Desktop',
+    title: 'Settings - HexTube',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#0f0f0f', symbolColor: '#f1f1f1', height: 44 },
     roundedCorners: true,
@@ -1526,7 +1545,7 @@ async function openMiniPlayer() {
     show: false,
     backgroundColor: '#0f0f0f',
     roundedCorners: true,
-    title: 'Mini player - YouTube Desktop',
+    title: 'Mini player - HexTube',
     webPreferences: {
       preload: path.join(PRELOAD_DIR, 'mini.js'),
       partition: 'persist:youtube',
@@ -1616,7 +1635,7 @@ function applySetting(key, value) {
 }
 
 function defaultDownloadDir() {
-  return path.join(app.getPath('videos'), 'YouTube Desktop');
+  return path.join(app.getPath('videos'), 'HexTube');
 }
 
 function applyLoginItem() {
@@ -1711,7 +1730,7 @@ function updateTrayMenu() {
       click: (item) => setAlwaysOnTop(item.checked),
     },
     { type: 'separator' },
-    { label: 'Quit YouTube Desktop', click: quitApp },
+    { label: 'Quit HexTube', click: quitApp },
   ];
   tray.setContextMenu(Menu.buildFromTemplate(template));
 }
@@ -2274,7 +2293,7 @@ async function scheduleScreenshots() {
     }
     await sleep(900);
     if (!(await capturePage(toolbarView, '01-splash.png'))) {
-      await captureTarget(mainWindow, '01-splash.png', ['YouTube Desktop']);
+      await captureTarget(mainWindow, '01-splash.png', ['HexTube']);
     }
 
     await waitForContentReady(30000);

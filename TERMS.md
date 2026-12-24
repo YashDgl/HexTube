@@ -1,6 +1,6 @@
 # Terms & Disclaimer
 
-YouTube Desktop is an independent, unofficial project. It is **not** affiliated with, endorsed by, or sponsored by YouTube or Google LLC. "YouTube" and the YouTube logo are trademarks of Google LLC.
+HexTube is an independent, unofficial project. It is **not** affiliated with, endorsed by, or sponsored by YouTube or Google LLC. "YouTube" and the YouTube logo are trademarks of Google LLC.
 
 - You are responsible for complying with YouTube's Terms of Service and applicable copyright laws in your region.
 - Only download content you own or have permission to keep.

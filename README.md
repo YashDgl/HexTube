@@ -1,4 +1,4 @@
-# YouTube Desktop
+# HexTube
 
 A polished, unofficial Windows desktop client for YouTube, built with Electron. It wraps the real YouTube experience in a native window and adds the quality-of-life features people expect from a desktop app — a responsive toolbar, SponsorBlock skipping, Return YouTube Dislike counts, one-click yt-dlp downloads, a mini player, tray support, and system-wide media keys.
 
@@ -13,7 +13,7 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 - **SponsorBlock** — automatically skips sponsor reads, self-promotions, interaction reminders, intros, outros, previews, filler, and non-music sections. Categories are configurable.
 - **Return YouTube Dislike** — shows an approximate dislike count on the watch page with an unobtrusive pill next to the like/dislike buttons.
 - **Downloads** — YouTube's native Download button is left untouched. Press **Ctrl+D** or use the toolbar Download button to open our two-mode chooser (private in-app offline library or device file) with every quality.
-- **Two download modes** — choose **Save to this device** (yt-dlp files at best/4K/1440p/1080p/720p/480p/audio) or **Save inside the app** (max quality in a private offline library that plays only in YouTube Desktop and never appears in your Downloads folder). Use `Ctrl+D` for the chooser.
+- **Two download modes** — choose **Save to this device** (yt-dlp files at best/4K/1440p/1080p/720p/480p/audio) or **Save inside the app** (max quality in a private offline library that plays only in HexTube and never appears in your Downloads folder). Use `Ctrl+D` for the chooser.
 - **DeArrow** — community titles/thumbnails, with per-setting title and thumbnail modes, a toggle icon, and optional title cleanup. Settings default to the originals, so nothing changes until you opt in.
 - **Feed filters & declutter** — keyword, duration and view-count filters, hide Shorts/community/live/mix/shelves/prompts, and a custom CSS selector box.
 - **Player controls** — SponsorBlock seekbar markers, loop with optional count, fine speed steps (`[` / `]`), exit fullscreen on end, sanitized copy-link button, redirect bypass, and toggles to hide player/watch-page clutter.
@@ -34,8 +34,8 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 
 Download the latest build from the `dist` folder:
 
-- `YouTube-Desktop-Setup-1.0.0.exe` — standard installer with Start menu and desktop shortcuts.
-- `YouTube-Desktop-Portable-1.0.0.exe` — single-file portable build; no installation required.
+- `HexTube-Setup-1.0.0.exe` — standard installer with Start menu and desktop shortcuts.
+- `HexTube-Portable-1.0.0.exe` — single-file portable build; no installation required.
 
 The build is unsigned, so Windows SmartScreen may show a warning. Choose **More info → Run anyway** only if you trust the build. You can also build it yourself from source.
 

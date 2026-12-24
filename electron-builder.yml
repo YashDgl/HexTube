@@ -1,6 +1,6 @@
-appId: com.tubedesk.youtube
-productName: YouTube Desktop
-copyright: Copyright © 2026 YouTube Desktop
+appId: com.hextube.app
+productName: HexTube
+copyright: Copyright © 2026 HexTube
 
 directories:
   output: dist
@@ -37,7 +37,7 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: YouTube-Desktop-${version}-${arch}.${ext}
+  artifactName: HexTube-${version}-${arch}.${ext}
 
 nsis:
   oneClick: false
@@ -46,14 +46,14 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: YouTube Desktop
+  shortcutName: HexTube
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico
   installerHeaderIcon: build/icon.ico
-  artifactName: YouTube-Desktop-Setup-${version}.${ext}
+  artifactName: HexTube-Setup-${version}.${ext}
   deleteAppDataOnUninstall: false
 
 portable:
-  artifactName: YouTube-Desktop-Portable-${version}.${ext}
+  artifactName: HexTube-Portable-${version}.${ext}
 
 publish: null

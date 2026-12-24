@@ -1,10 +1,10 @@
 {
-  "name": "youtube-desktop",
-  "productName": "YouTube Desktop",
+  "name": "hextube",
+  "productName": "HexTube",
   "version": "1.0.0",
-  "description": "A native Windows desktop experience for YouTube with Morphe-style extras.",
+  "description": "HexTube — an unofficial Windows desktop client for YouTube with ad-free playback, SponsorBlock, DeArrow, offline downloads and a native-style window.",
   "main": "src/main/main.js",
-  "author": "YouTube Desktop",
+  "author": "HexTube",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "dev": "electron . --dev",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win nsis portable",
-    "build:icon": "python scripts/make_icon.py",
+    "build:icon": "python scripts/make_hexlogo.py",
     "screenshot": "electron . --screenshot",
     "smoke": "electron . --smoke-test",
     "mini-test": "electron . --mini-test",
