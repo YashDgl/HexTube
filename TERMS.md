@@ -6,3 +6,4 @@ HexTube is an independent, unofficial project. It is **not** affiliated with, en
 - Only download content you own or have permission to keep.
 - This app does not provide a YouTube Premium subscription, DRM/Widevine playback, or official offline licensing.
 - The software is provided "as is", without warranty. See `LICENSE`.
+- Bundled third-party components (yt-dlp, FFmpeg, SponsorBlock, Return YouTube Dislike, DeArrow) retain their own licenses and terms.
