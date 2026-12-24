@@ -8,6 +8,12 @@ on:
 permissions:
   contents: write
 
+env:
+  YTDLP_VERSION: '2026.12.12'
+  YTDLP_SHA256: '4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6'
+  FFMPEG_VERSION: '9.0.2'
+  FFMPEG_SHA256: '60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba'
+
 jobs:
   release:
     runs-on: windows-latest
@@ -22,14 +28,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch yt-dlp and FFmpeg
+      - name: Fetch and verify yt-dlp and FFmpeg
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force bin | Out-Null
-          Invoke-WebRequest -Uri 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile 'bin/yt-dlp.exe'
-          Invoke-WebRequest -Uri 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile 'ffmpeg.zip'
-          Expand-Archive -Path 'ffmpeg.zip' -DestinationPath 'ffmpeg-tmp'
+
+          $ytUrl = "https://github.com/yt-dlp/yt-dlp/releases/download/$env:YTDLP_VERSION/yt-dlp.exe"
+          Invoke-WebRequest -Uri $ytUrl -OutFile 'bin/yt-dlp.exe'
+          $ytActual = (Get-FileHash -Path 'bin/yt-dlp.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($ytActual -ne $env:YTDLP_SHA256) {
+            throw "yt-dlp SHA-256 mismatch: expected $env:YTDLP_SHA256, got $ytActual"
+          }
+
+          $ffZip = "ffmpeg-$env:FFMPEG_VERSION-essentials_build.zip"
+          $ffUrl = "https://www.gyan.dev/ffmpeg/builds/packages/$ffZip"
+          Invoke-WebRequest -Uri $ffUrl -OutFile $ffZip
+          $ffActual = (Get-FileHash -Path $ffZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($ffActual -ne $env:FFMPEG_SHA256) {
+            throw "FFmpeg SHA-256 mismatch: expected $env:FFMPEG_SHA256, got $ffActual"
+          }
+
+          Expand-Archive -Path $ffZip -DestinationPath 'ffmpeg-tmp'
           $ff = Get-ChildItem -Path 'ffmpeg-tmp' -Recurse -Filter 'ffmpeg.exe' | Select-Object -First 1
+          if (-not $ff) { throw 'ffmpeg.exe not found in archive' }
           Copy-Item -Path $ff.FullName -Destination 'bin/ffmpeg.exe'
           $lic = Get-ChildItem -Path 'ffmpeg-tmp' -Recurse -Filter 'LICENSE*' | Select-Object -First 1
           if ($lic) { Copy-Item -Path $lic.FullName -Destination 'bin/ffmpeg-LICENSE.txt' }

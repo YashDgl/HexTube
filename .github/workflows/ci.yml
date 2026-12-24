@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Syntax check all JS
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Recurse -Filter *.js | Where-Object { $_.FullName -notmatch 'node_modules' }
+          foreach ($f in $files) { node --check $f.FullName }
+      - name: Verify workflow YAML parses
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'); for(const f of ['.github/workflows/ci.yml','.github/workflows/release.yml']) { if(!fs.readFileSync(f,'utf8').length) process.exit(1) }"

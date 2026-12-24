@@ -1235,6 +1235,7 @@ function showAbout() {
     'Downloads powered by yt-dlp and FFmpeg.',
     'Sponsor segments by SponsorBlock (sponsor.ajay.app).',
     'Dislike counts by Return YouTube Dislike.',
+    'Titles and thumbnails by DeArrow.',
     '',
     `Electron ${process.versions.electron} · Chromium ${process.versions.chrome}`,
   ].join('\n');
@@ -1243,8 +1244,12 @@ function showAbout() {
     title: 'About HexTube',
     message: 'HexTube',
     detail,
-    buttons: ['OK'],
+    buttons: ['Support HexTube', 'OK'],
+    defaultId: 1,
+    cancelId: 1,
     noLink: true,
+  }).then((result) => {
+    if (result.response === 0) openExternal('https://github.com/sponsors/YashDgl');
   }).catch(() => {});
 }
 

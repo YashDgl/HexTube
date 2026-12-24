@@ -4,6 +4,9 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 
 > This project is not affiliated with, endorsed by, or sponsored by YouTube or Google. It is not an Android APK port. The original Android package is ARM-based and cannot run natively on Windows, so this app provides the closest practical desktop equivalent using YouTube's web app.
 
+<p align="center"><img src="docs/logo.png" width="96" alt="HexTube logo"></p>
+![HexTube home](docs/home.png)
+
 ## Highlights
 
 - **Native-feeling window chrome** — custom 48px toolbar with page navigation, downloads, mini player, pinning, settings, and YouTube's own search bar, with a responsive layout that adapts from 1600px desktops down to a 420px phone-sized window.
@@ -46,6 +49,10 @@ The build is unsigned, so Windows SmartScreen may show a warning. Choose **More 
 The repo includes `.github/workflows/release.yml`: push a new version tag (e.g. `v1.0.1`) and GitHub Actions builds the installer + portable EXE automatically, downloading `yt-dlp.exe` and `ffmpeg.exe` during the build since those binaries are gitignored. See `PRIVACY.md` and `TERMS.md`.
 
 > **Monetization reality:** this is an unofficial client that removes ads, so YouTube Partner Program / AdSense revenue is not available and using Google/YouTube trademarks commercially is risky. Legitimate options are voluntary donations (GitHub Sponsors / Ko-fi) or selling an independent license key through Lemon Squeezy / Gumroad, with clear terms and no affiliation claims.
+
+## Support
+
+If HexTube is useful to you, you can support development through [GitHub Sponsors](https://github.com/sponsors/YashDgl) (enable Sponsors in your GitHub settings first) or a Ko-fi/Buy Me a Coffee link of your choice. Donations are voluntary; the app stays free and open source.
 
 ## Signing in to Google
 
@@ -137,6 +144,14 @@ screenshots/        generated UI reference captures
 - **Only download content you have the rights to keep.** Downloading may be subject to YouTube's Terms of Service in your region.
 - **Unsigned build.** No code-signing certificate is configured. SmartScreen warnings are expected.
 - **Trademarks.** YouTube and the YouTube logo are trademarks of Google LLC. This is an independent, unofficial project.
+
+## More docs
+
+- [SECURITY.md](SECURITY.md) — supported versions and private vulnerability reporting
+- [CHANGELOG.md](CHANGELOG.md) — release history
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development and PR guidelines
+- [PRIVACY.md](PRIVACY.md) · [TERMS.md](TERMS.md)
+- [RELEASE_NOTES.md](RELEASE_NOTES.md) — v1.0.0 notes and SHA-256 checksums
 
 ## License
 
