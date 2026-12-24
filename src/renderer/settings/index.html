@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings - YouTube Desktop</title>
+  <link rel="stylesheet" href="../common/base.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <svg aria-hidden="true" class="svg-defs">
+    <defs>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 1.9 5.8L20 9.7l-5 3.6 1.7 6.1-4.7-3.6L7.3 19.4 9 13.3 4 9.7l6.1-1.9L12 2z"/><path d="m19 15 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9L19 15z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11.17l4.59-4.58L18 11l-6 6-6-6 1.41-1.41L12 14.17V3h0zm-8 16v2h16v-2H4z"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V8h18v11zM3 6V5h18v1H3z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-10l-2-2z"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v11.17l4.59-4.58L18 11l-6 6-6-6 1.41-1.41L12 14.17V3h0zM5 18v2h14v-2H5z"/></symbol>
+      <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 21V9.83L7.41 14.41 6 13l6-6 6 6-1.41 1.41L12 9.83V21zM5 3v2h14V3H5z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="win-header">
+    <div class="head-left">
+      <div class="head-icon"><svg><use href="#i-sliders"/></svg></div>
+      <div class="head-titles">
+        <h1>Settings</h1>
+        <p>Changes are saved automatically</p>
+      </div>
+    </div>
+    <div class="wco-space" aria-hidden="true"></div>
+  </header>
+
+  <main class="scroll">
+    <div class="page" id="page">
+      <nav class="cat-nav" id="cat-nav" aria-label="Settings categories">
+        <button class="cat-btn active" data-target="sec-enhancements">Enhancements</button>
+        <button class="cat-btn" data-target="sec-dearrow">DeArrow</button>
+        <button class="cat-btn" data-target="sec-feed">Feed</button>
+        <button class="cat-btn" data-target="sec-appearance">Appearance</button>
+        <button class="cat-btn" data-target="sec-player">Player</button>
+        <button class="cat-btn" data-target="sec-downloads">Downloads</button>
+        <button class="cat-btn" data-target="sec-privacy">Privacy</button>
+        <button class="cat-btn" data-target="sec-system">System</button>
+        <button class="cat-btn" data-target="sec-about">About</button>
+      </nav>
+
+      <section class="section active" id="sec-enhancements">
+        <div class="section-head"><h2>Ads &amp; enhancements</h2><p>Make YouTube cleaner, quieter and more useful.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title">Ad-free viewing</div><div class="row-desc">Hide display ads and automatically skip video ads.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-adfree" data-key="adFree" data-type="bool"><span class="track"></span></label>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">SponsorBlock</div><div class="row-desc">Auto-skip sponsors, intros, outros and more.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-sponsorblock" data-key="sponsorBlock.enabled" data-type="bool"><span class="track"></span></label>
+            </div>
+            <div class="row column categories-row" id="sponsor-cats-wrap">
+              <div class="row-text"><div class="row-title">Skipped categories</div><div class="row-desc">Choose which segment types are skipped automatically.</div></div>
+              <div class="chips" id="sponsor-cats">
+                <button class="chip" data-cat="sponsor" aria-pressed="false"><svg><use href="#i-check"/></svg>Sponsor</button>
+                <button class="chip" data-cat="selfpromo" aria-pressed="false"><svg><use href="#i-check"/></svg>Self-promotion</button>
+                <button class="chip" data-cat="interaction" aria-pressed="false"><svg><use href="#i-check"/></svg>Interaction</button>
+                <button class="chip" data-cat="intro" aria-pressed="false"><svg><use href="#i-check"/></svg>Intro</button>
+                <button class="chip" data-cat="outro" aria-pressed="false"><svg><use href="#i-check"/></svg>Outro</button>
+                <button class="chip" data-cat="preview" aria-pressed="false"><svg><use href="#i-check"/></svg>Preview / recap</button>
+                <button class="chip" data-cat="music_offtopic" aria-pressed="false"><svg><use href="#i-check"/></svg>Non-music</button>
+                <button class="chip" data-cat="filler" aria-pressed="false"><svg><use href="#i-check"/></svg>Filler</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Return YouTube Dislike</div><div class="row-desc">Restore approximate dislike counts on videos.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-dislike" data-key="returnDislike" data-type="bool"><span class="track"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-dearrow">
+        <div class="section-head"><h2>DeArrow</h2><p>Replace clickbait titles and thumbnails with community submissions.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title">Enable DeArrow</div><div class="row-desc">Fetch community titles and thumbnails from the DeArrow API.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-dearrow" data-key="dearrow.enabled" data-type="bool"><span class="track"></span></label>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Title mode</div><div class="row-desc">Choose whether DeArrow titles replace the original ones.</div></div>
+              <div class="select-wrap"><select id="dearrow-title-mode" class="select" data-key="dearrow.titleMode" data-type="string"><option value="original">Original titles</option><option value="dearrow">DeArrow titles</option></select></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Thumbnail mode</div><div class="row-desc">Original, DeArrow custom, or a still frame from the video.</div></div>
+              <div class="select-wrap"><select id="dearrow-thumb-mode" class="select" data-key="dearrow.thumbnailMode" data-type="string"><option value="original">Original</option><option value="dearrow">DeArrow</option><option value="still">Video still</option></select></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Toggle icon</div><div class="row-desc">Show a button to switch between DeArrow and original titles/thumbs.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-dearrow-toggle" data-key="dearrow.toggleIcon" data-type="bool"><span class="track"></span></label>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Clean up titles</div><div class="row-desc">Fix ALL CAPS, excessive emojis and repeated punctuation.</div></div>
+              <label class="switch"><input type="checkbox" id="opt-clean-titles" data-key="dearrow.cleanTitles" data-type="bool"><span class="track"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-feed">
+        <div class="section-head"><h2>Feed filters &amp; declutter</h2><p>Control what appears in your home feed and search results.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Keyword filter</div><div class="row-desc">Comma-separated words or phrases to hide.</div></div>
+              <input type="text" id="filter-keywords" class="text-input" data-key="filters.keywords" data-type="string" placeholder="No keywords">
+            </div>
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Duration filter</div><div class="row-desc">Hide videos shorter or longer than these limits (seconds, 0 = off).</div></div>
+              <div class="field-grid">
+                <label>Min <input type="number" id="filter-min-duration" class="text-input" min="0" data-key="filters.minDuration" data-type="number"></label>
+                <label>Max <input type="number" id="filter-max-duration" class="text-input" min="0" data-key="filters.maxDuration" data-type="number"></label>
+              </div>
+            </div>
+            <div class="row column">
+              <div class="row-text"><div class="row-title">View count filter</div><div class="row-desc">Hide videos below or above these view counts (0 = off).</div></div>
+              <div class="field-grid">
+                <label>Min <input type="number" id="filter-min-views" class="text-input" min="0" data-key="filters.minViews" data-type="number"></label>
+                <label>Max <input type="number" id="filter-max-views" class="text-input" min="0" data-key="filters.maxViews" data-type="number"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon accent-red"><svg><use href="#i-sparkle"/></svg></div><div><h2>Hide clutter</h2><p>Remove sections you never use.</p></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Shorts</div></div><label class="switch"><input type="checkbox" data-key="filters.hideShorts" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Community posts</div></div><label class="switch"><input type="checkbox" data-key="filters.hideCommunity" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Live streams</div></div><label class="switch"><input type="checkbox" data-key="filters.hideLive" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Mix playlists</div></div><label class="switch"><input type="checkbox" data-key="filters.hideMix" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Horizontal shelves</div><div class="row-desc">Breaking news, Explore more, and similar rails.</div></div><label class="switch"><input type="checkbox" data-key="filters.hideShelves" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Get Premium prompts</div></div><label class="switch"><input type="checkbox" data-key="filters.hidePremium" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Sign in to TV popups</div></div><label class="switch"><input type="checkbox" data-key="filters.hideSignIn" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">History shelf</div></div><label class="switch"><input type="checkbox" data-key="filters.hideHistory" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Keep original titles</div><div class="row-desc">Avoid auto-translated titles where possible.</div></div><label class="switch"><input type="checkbox" data-key="filters.originalTitles" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Disable auto feed refresh</div></div><label class="switch"><input type="checkbox" data-key="filters.disableAutoRefresh" data-type="bool"><span class="track"></span></label></div>
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Custom element filter</div><div class="row-desc">CSS selectors to hide any element, one per line.</div></div>
+              <textarea id="custom-selectors" class="text-input mono" rows="3" data-key="filters.customSelectors" data-type="string" placeholder="ytd-ad-slot-renderer"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-appearance">
+        <div class="section-head"><h2>Appearance</h2><p>Themes, colors and toolbar visibility.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">AMOLED black</div><div class="row-desc">Pure black background for OLED displays.</div></div><label class="switch"><input type="checkbox" data-key="appearance.amoled" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Frosted menus</div></div><label class="switch"><input type="checkbox" data-key="appearance.glass" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Return usernames</div><div class="row-desc">Show channel names instead of @handles where possible.</div></div><label class="switch"><input type="checkbox" data-key="appearance.returnUsername" data-type="bool"><span class="track"></span></label></div>
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Custom colors</div><div class="row-desc">Backgrounds and accent color.</div></div>
+              <div class="field-grid three">
+                <label>Dark <input type="color" data-key="appearance.darkBg" data-type="string"></label>
+                <label>Light <input type="color" data-key="appearance.lightBg" data-type="string"></label>
+                <label>Accent <input type="color" data-key="appearance.accent" data-type="string"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon accent-purple"><svg><use href="#i-window"/></svg></div><div><h2>Toolbar buttons</h2><p>Hide buttons in the app toolbar.</p></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Create</div></div><label class="switch"><input type="checkbox" data-key="appearance.hideCreate" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Cast</div></div><label class="switch"><input type="checkbox" data-key="appearance.hideCast" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Notifications</div></div><label class="switch"><input type="checkbox" data-key="appearance.hideNotifications" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Microphone</div></div><label class="switch"><input type="checkbox" data-key="appearance.hideMic" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-player">
+        <div class="section-head"><h2>Player &amp; playback</h2><p>Fine control over how videos play.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Disable "Continue watching?"</div></div><label class="switch"><input type="checkbox" data-key="player.disableContinue" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Loop video</div></div><label class="switch"><input type="checkbox" data-key="player.loop" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Loop count</div><div class="row-desc">0 loops forever. Applies when loop is enabled.</div></div><input type="number" id="loop-count" class="text-input short" min="0" data-key="player.loopCount" data-type="number"></div>
+            <div class="row"><div class="row-text"><div class="row-title">Volume boost</div><div class="row-desc">Allow audio above 100%.</div></div><label class="switch"><input type="checkbox" data-key="player.volumeBoost" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Fine playback speed</div><div class="row-desc">Smaller speed increments.</div></div><label class="switch"><input type="checkbox" data-key="player.fineSpeed" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Exit fullscreen on end</div></div><label class="switch"><input type="checkbox" data-key="player.exitFullscreenOnEnd" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Background playback</div><div class="row-desc">Keep playing when the window is minimized.</div></div><label class="switch"><input type="checkbox" data-key="player.background" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon accent-blue"><svg><use href="#i-download"/></svg></div><div><h2>Player buttons</h2><p>Quick actions in the player control bar.</p></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Copy video link</div></div><label class="switch"><input type="checkbox" data-key="player.copyLinkButton" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Picture-in-picture</div></div><label class="switch"><input type="checkbox" data-key="player.pipButton" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Loop</div></div><label class="switch"><input type="checkbox" data-key="player.loopButton" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Mute</div></div><label class="switch"><input type="checkbox" data-key="player.muteButton" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Ghost mode</div></div><label class="switch"><input type="checkbox" data-key="player.ghostButton" data-type="bool"><span class="track"></span></label></div>
+            <div class="row column"><div class="row-text"><div class="row-title">Overlay opacity</div></div><input type="range" id="overlay-opacity" min="0" max="100" data-key="player.overlayOpacity" data-type="number"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon"><svg><use href="#i-info"/></svg></div><div><h2>Hide player elements</h2></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Autoplay toggle</div></div><label class="switch"><input type="checkbox" data-key="player.hideAutoplay" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Cast</div></div><label class="switch"><input type="checkbox" data-key="player.hideCast" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Captions</div></div><label class="switch"><input type="checkbox" data-key="player.hideCaptions" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Previous / next</div></div><label class="switch"><input type="checkbox" data-key="player.hideArrows" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Info cards</div></div><label class="switch"><input type="checkbox" data-key="player.hideInfoCards" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">More videos overlay</div></div><label class="switch"><input type="checkbox" data-key="player.hideMoreVideos" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon"><svg><use href="#i-info"/></svg></div><div><h2>Watch page cleanup</h2></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">AI summary &amp; Ask</div></div><label class="switch"><input type="checkbox" data-key="page.hideSummary" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Merch &amp; attributes</div></div><label class="switch"><input type="checkbox" data-key="page.hideMerch" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Chapters</div></div><label class="switch"><input type="checkbox" data-key="page.hideChapters" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Podcasts &amp; courses</div></div><label class="switch"><input type="checkbox" data-key="page.hidePodcasts" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Join button</div></div><label class="switch"><input type="checkbox" data-key="page.hideJoin" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Info / medical panels</div></div><label class="switch"><input type="checkbox" data-key="page.hideInfoPanels" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Related videos</div></div><label class="switch"><input type="checkbox" data-key="page.hideRelated" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-downloads">
+        <div class="section-head"><h2>Downloads</h2><p>Powered by yt-dlp and FFmpeg.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Save location</div><div class="row-desc">Videos and audio are saved here.</div></div>
+              <div class="folder-field">
+                <svg class="folder-icon"><use href="#i-folder"/></svg>
+                <span class="folder-path" id="download-folder" title="">Loading…</span>
+                <button class="btn small-btn" id="btn-choose-folder">Change…</button>
+                <button class="btn small-btn ghost" id="btn-open-folder">Open</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title">Default quality</div><div class="row-desc">Ctrl+D lets you pick a different quality per download.</div></div>
+              <div class="select-wrap"><select id="opt-quality" class="select" data-key="downloads.quality" data-type="string">
+                <option value="best">Best available</option><option value="2160">2160p (4K)</option><option value="1440">1440p (2K)</option>
+                <option value="1080">1080p (Full HD)</option><option value="720">720p (HD)</option><option value="480">480p</option><option value="audio">Audio only (MP3)</option>
+              </select></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-privacy">
+        <div class="section-head"><h2>Privacy &amp; links</h2><p>Keep your activity and shared links clean.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Ghost mode</div><div class="row-desc">Reduce watch-history and recommendation signals where possible.</div></div><label class="switch"><input type="checkbox" data-key="privacy.ghostMode" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Sanitize sharing links</div><div class="row-desc">Remove tracking parameters from copied links.</div></div><label class="switch"><input type="checkbox" data-key="privacy.sanitizeLinks" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Use short youtu.be links</div></div><label class="switch"><input type="checkbox" data-key="privacy.shortLinks" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Bypass link redirects</div><div class="row-desc">Open youtube.com/redirect destinations directly.</div></div><label class="switch"><input type="checkbox" data-key="privacy.bypassRedirects" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Series tracker</div><div class="row-desc">Remember the last watched episode in playlists.</div></div><label class="switch"><input type="checkbox" data-key="series.enabled" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-icon"><svg><use href="#i-info"/></svg></div><div><h2>Scoped search buttons</h2></div></div>
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Search in comments</div></div><label class="switch"><input type="checkbox" data-key="search.comments" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Search in channel</div></div><label class="switch"><input type="checkbox" data-key="search.channel" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Search in playlist</div></div><label class="switch"><input type="checkbox" data-key="search.playlist" data-type="bool"><span class="track"></span></label></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-system">
+        <div class="section-head"><h2>Window &amp; system</h2><p>Choose how the app behaves on this PC.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Always on top</div></div><label class="switch"><input type="checkbox" id="opt-pin" data-key="alwaysOnTop" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Minimize to tray</div></div><label class="switch"><input type="checkbox" id="opt-tray" data-key="minimizeToTray" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Start with Windows</div><div class="row-desc" id="startup-desc">Launch the app when you sign in.</div></div><label class="switch"><input type="checkbox" id="opt-startup" data-key="startWithWindows" data-type="bool"><span class="track"></span></label></div>
+            <div class="row"><div class="row-text"><div class="row-title">Media keys</div></div><label class="switch"><input type="checkbox" id="opt-media" data-key="mediaKeys" data-type="bool"><span class="track"></span></label></div>
+            <div class="row column">
+              <div class="row-text"><div class="row-title">Page zoom</div></div>
+              <div class="zoom-row">
+                <span class="zoom-edge">50%</span><input type="range" id="opt-zoom" min="50" max="200" step="5" value="100" aria-label="Page zoom">
+                <span class="zoom-edge">200%</span><span class="zoom-value" id="zoom-value">100%</span><button class="text-btn" id="btn-zoom-reset">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-about">
+        <div class="section-head"><h2>About &amp; backup</h2><p>Unofficial desktop client. Save or restore all preferences.</p></div>
+        <div class="card">
+          <div class="rows">
+            <div class="row"><div class="row-text"><div class="row-title">Versions</div></div><div class="version-grid">
+              <span class="version-chip"><span>App</span><strong id="version-app">—</strong></span>
+              <span class="version-chip"><span>Electron</span><strong id="version-electron">—</strong></span>
+              <span class="version-chip"><span>Chromium</span><strong id="version-chrome">—</strong></span>
+              <span class="version-chip"><span>Node</span><strong id="version-node">—</strong></span>
+              <span class="version-chip"><span>yt-dlp</span><strong id="version-ytdlp">—</strong></span>
+            </div></div>
+            <div class="row"><div class="row-text"><div class="row-title">Import / export settings</div><div class="row-desc">Back up every preference to a JSON file, or restore one.</div></div><div class="button-row">
+              <button class="btn" id="btn-export"><svg><use href="#i-export"/></svg> Export</button>
+              <button class="btn" id="btn-import"><svg><use href="#i-import"/></svg> Import</button>
+            </div></div>
+            <div class="row column"><div class="row-title">Credits &amp; links</div><div class="link-grid">
+              <button class="link-btn" data-url="https://github.com/yt-dlp/yt-dlp">yt-dlp <svg><use href="#i-external"/></svg></button>
+              <button class="link-btn" data-url="https://sponsor.ajay.app/">SponsorBlock <svg><use href="#i-external"/></svg></button>
+              <button class="link-btn" data-url="https://returnyoutubedislike.com/">Return YouTube Dislike <svg><use href="#i-external"/></svg></button>
+              <button class="link-btn" data-url="https://dearrow.ajay.app/">DeArrow <svg><use href="#i-external"/></svg></button>
+            </div>
+            <p class="disclaimer">YouTube Desktop is an independent project and is not affiliated with YouTube or Google. Downloading videos may be subject to YouTube's Terms of Service — only download content you have the rights to keep.</p>
+            </div>
+            <div class="row about-actions"><div class="row-text"><div class="row-title">Reset preferences</div><div class="row-desc">Restore every setting to default. Window position is kept.</div></div><button class="btn danger" id="btn-reset">Reset settings</button></div>
+          </div>
+        </div>
+      </section>
+
+      <p class="page-foot">YouTube Desktop &mdash; Unofficial client</p>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"><svg><use href="#i-check"/></svg><span id="toast-text">Settings saved</span></div>
+  <script src="settings.js"></script>
+</body>
+</html>

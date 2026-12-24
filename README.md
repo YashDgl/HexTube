@@ -1,0 +1,146 @@
+# YouTube Desktop
+
+A polished, unofficial Windows desktop client for YouTube, built with Electron. It wraps the real YouTube experience in a native window and adds the quality-of-life features people expect from a desktop app — a responsive toolbar, SponsorBlock skipping, Return YouTube Dislike counts, one-click yt-dlp downloads, a mini player, tray support, and system-wide media keys.
+
+> This project is not affiliated with, endorsed by, or sponsored by YouTube or Google. It is not an Android APK port. The original Android package is ARM-based and cannot run natively on Windows, so this app provides the closest practical desktop equivalent using YouTube's web app.
+
+![Home](screenshots/02-home.png)
+
+## Highlights
+
+- **Native-feeling window chrome** — custom 48px toolbar with page navigation, search, downloads, mini player, pinning, settings, and a responsive layout that adapts from 1600px desktops down to a 420px phone-sized window.
+- **Ad-free experience (best effort)** — hides feed/display ads and automatically skips or fast-forwards video ads when possible. YouTube changes frequently; this is not a subscription replacement.
+- **SponsorBlock** — automatically skips sponsor reads, self-promotions, interaction reminders, intros, outros, previews, filler, and non-music sections. Categories are configurable.
+- **Return YouTube Dislike** — shows an approximate dislike count on the watch page with an unobtrusive pill next to the like/dislike buttons.
+- **Downloads** — YouTube's native Download button is left untouched. Press **Ctrl+D** or use the toolbar Download button to open our two-mode chooser (private in-app offline library or device file) with every quality.
+- **Two download modes** — choose **Save to this device** (yt-dlp files at best/4K/1440p/1080p/720p/480p/audio) or **Save inside the app** (max quality in a private offline library that plays only in YouTube Desktop and never appears in your Downloads folder). Use `Ctrl+D` for the chooser.
+- **DeArrow** — community titles/thumbnails, with per-setting title and thumbnail modes, a toggle icon, and optional title cleanup. Settings default to the originals, so nothing changes until you opt in.
+- **Feed filters & declutter** — keyword, duration and view-count filters, hide Shorts/community/live/mix/shelves/prompts, and a custom CSS selector box.
+- **Player controls** — SponsorBlock seekbar markers, loop with optional count, fine speed steps (`[` / `]`), exit fullscreen on end, sanitized copy-link button, redirect bypass, and toggles to hide player/watch-page clutter.
+- **Mini player** — a small always-on-top player that starts at the current playback position, with buttons to return to the main window or close.
+- **Background playback** — audio continues when the window is minimized or hidden in the tray.
+- **System integration** — tray icon, close-to-tray option, start with Windows, always-on-top, native notifications, and optional global media keys.
+- **Settings** — a categorized panel (Enhancements, DeArrow, Feed, Appearance, Player, Downloads, Privacy, System, About) with every preference saved locally, plus JSON Import/Export to back up or restore everything. Changes save automatically.
+- **Google account sign-in** — signs in through your installed Microsoft Edge or Google Chrome in a temporary profile, copies the resulting YouTube session into the app, then deletes the temporary profile.
+- **Modern dark UI** — YouTube's `#0f0f0f` palette, `#ff0033` accent, Roboto variable fonts, crisp hand-drawn SVG icons, and an animated splash screen.
+
+## Requirements
+
+- Windows 10 or 11 (64-bit)
+- An internet connection
+- ~250 MB free disk space (the bundled `ffmpeg.exe` is large)
+
+## Install
+
+Download the latest build from the `dist` folder:
+
+- `YouTube-Desktop-Setup-1.0.0.exe` — standard installer with Start menu and desktop shortcuts.
+- `YouTube-Desktop-Portable-1.0.0.exe` — single-file portable build; no installation required.
+
+The build is unsigned, so Windows SmartScreen may show a warning. Choose **More info → Run anyway** only if you trust the build. You can also build it yourself from source.
+
+> **Launching from source:** use `npm start` or the generated `dist` EXE / installed shortcut. Do **not** open `node_modules\electron\dist\electron.exe` directly — that is the stock Electron demo window, not this app.
+
+## Publishing & support
+
+The repo includes `.github/workflows/release.yml`: push a `v1.0.0` tag and GitHub Actions builds the installer + portable EXE automatically (it downloads `yt-dlp.exe` and `ffmpeg.exe` during the build, since binaries are gitignored). See `PRIVACY.md` and `TERMS.md` before publishing.
+
+> **Monetization reality:** this is an unofficial client that removes ads, so YouTube Partner Program / AdSense revenue is not available and using Google/YouTube trademarks commercially is risky. Legitimate options are voluntary donations (GitHub Sponsors / Ko-fi) or selling an independent license key through Lemon Squeezy / Gumroad, with clear terms and no affiliation claims.
+
+## Signing in to Google
+
+Google blocks the embedded Chromium that Electron uses, so the app does not show Google's sign-in form itself. Instead:
+
+1. Click **Sign in** on YouTube (or **Menu → Sign in to YouTube…**).
+2. The app opens a normal **Microsoft Edge** or **Google Chrome** window with a fresh temporary profile.
+3. Sign in with your Google account and let the window return to YouTube.
+4. The app copies the YouTube session into its own profile, closes the helper browser, deletes the temporary profile, and reloads YouTube. Your account avatar should appear.
+
+Use **Menu → Sign out of YouTube** to clear the copied session. The temporary browser profile is never kept after a successful or cancelled sign-in.
+
+> **Why a separate browser?** Google rejects Electron's Chromium with “This browser or app may not be secure.” Transferring the session from a real browser is the reliable path. Google's Device Bound Session Credentials (DBSC) are disabled in the temporary profile so the copied cookies remain usable; this does not weaken the security of your normal Edge/Chrome profile.
+>
+> If Google still rejects the session (for example because a security challenge follows the login), sign in again from the helper browser or use the latest build. Standard Electron builds do not include Widevine, so DRM content is not covered by this workaround.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+K` / `Ctrl+L` | Focus search |
+| `Ctrl+D` | Download the current video (quality picker) |
+| `Ctrl+Shift+D` | Open Downloads |
+| `Ctrl+Shift+P` | Mini player |
+| `Ctrl+Shift+T` | Toggle always-on-top |
+| `Ctrl+,` | Settings |
+| `Ctrl+R` / `F5` | Reload |
+| `Alt+Left` / `Alt+Right` | Back / forward |
+| `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Zoom in / out / reset |
+| `F11` | Fullscreen |
+| `Esc` | Close compact search or exit native fullscreen |
+
+## Development
+
+```powershell
+npm install
+npm start            # run the app
+npm run dev          # run with DevTools shortcuts enabled
+npm run smoke        # verify YouTube playback and enhancement bootstrapping
+npm run screenshot   # capture UI screenshots into screenshots/
+npm run mini-test    # verify the mini player embed
+npm run login-test   # verify the external-browser sign-in handoff (cancels at the Google page)
+npm run pack         # unpacked app in dist/win-unpacked
+npm run dist         # NSIS installer + portable EXE
+```
+
+The runtime binaries are expected at `bin/yt-dlp.exe` and `bin/ffmpeg.exe` in development, and are copied to `resources/bin` in packaged builds.
+
+### Building the icon
+
+The source icon is generated from `build/icon.ico` / `assets/icon.png`. To rebuild the icon set (requires Python and Pillow):
+
+```powershell
+npm run build:icon
+```
+
+## Project layout
+
+```text
+src/
+  main/
+    main.js         app lifecycle, windows, IPC, menus, tray, testing helpers
+    browser-login.js  external Edge/Chrome sign-in and cookie import
+    config.js       persistent settings and window state
+    downloads.js    yt-dlp queue, progress parsing, history
+    extras.js       SponsorBlock and Return YouTube Dislike APIs
+    mini-server.js  loopback HTTP origin for the mini player (fixes embed error 153)
+  preload/          sandboxed bridges for YouTube, shell, downloads, settings, mini
+  renderer/
+    shell/          custom toolbar, splash, compact search
+    downloads/      download manager UI
+    settings/       preferences UI
+    mini/           mini player UI
+    error.html      offline/error page
+build/              installer icon
+bin/                bundled yt-dlp.exe + ffmpeg.exe
+assets/             app, tray, notification icons and fonts
+screenshots/        generated UI reference captures
+```
+
+## Notes and limitations
+
+- **Not premium content.** YouTube's paid/DRM streams (movies, some Premium-only content) require Widevine, which standard Electron builds do not ship. Regular videos, live streams, Shorts, and music play normally.
+- **Ad skipping is best effort.** YouTube's player changes often; the injected enhancer is written defensively, but an update may temporarily reduce its effectiveness.
+- **Some settings are stored but not yet wired.** Ghost mode's telemetry blocking, volume boost above 100%, scoped search buttons, series tracking, and automatic clipboard rewriting are not enabled in this build; the controls are saved for future phases. Most hiding/filtering/theme/player toggles work immediately.
+- **Sign-in uses your real browser.** Google blocks Electron's embedded Chromium, so sign-in opens Edge/Chrome in a temporary profile and imports the resulting YouTube cookies. Google may occasionally invalidate transferred sessions; if the account avatar disappears, sign in again. See [Signing in to Google](#signing-in-to-google).
+- **Only download content you have the rights to keep.** Downloading may be subject to YouTube's Terms of Service in your region.
+- **Unsigned build.** No code-signing certificate is configured. SmartScreen warnings are expected.
+- **Trademarks.** YouTube and the YouTube logo are trademarks of Google LLC. This is an independent, unofficial project.
+
+## License
+
+MIT. Bundled third-party components keep their own licenses:
+
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) — Unlicense
+- [FFmpeg](https://ffmpeg.org/) — LGPL/GPL (see `bin/ffmpeg-LICENSE.txt`)
+- [SponsorBlock](https://sponsor.ajay.app/) data — CC BY-NC-SA 4.0
+- [Return YouTube Dislike](https://returnyoutubedislike.com/) data — see project site

@@ -1,0 +1,52 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: #0f0f0f; color: #f1f1f1;
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+}
+.lib-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 18px 24px; border-bottom: 1px solid #272727; flex-wrap: wrap;
+}
+.head-left { display: flex; align-items: center; gap: 12px; }
+.logo svg { width: 30px; height: 21px; display: block; }
+h1 { margin: 0; font-size: 18px; }
+.lib-head p { margin: 2px 0 0; font-size: 11.5px; color: #888; }
+.head-actions { display: flex; gap: 8px; }
+.head-actions button {
+  background: #272727; color: #f1f1f1; border: 1px solid #3a3a3a;
+  border-radius: 999px; padding: 8px 14px; font-size: 12px; cursor: pointer;
+}
+.head-actions button:hover { background: #383838; }
+#btn-retry { background: #f1f1f1; color: #0f0f0f; border-color: #f1f1f1; font-weight: 600; }
+
+main { max-width: 1300px; margin: 0 auto; padding: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.item { background: #181818; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; cursor: pointer; }
+.item:hover { border-color: #ff0033; }
+.thumb { position: relative; aspect-ratio: 16/9; background: #101010; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.play-badge {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(0,0,0,.35); opacity: 0; transition: opacity .15s ease;
+  font-size: 34px; color: #fff;
+}
+.item:hover .play-badge { opacity: 1; }
+.body { padding: 12px; }
+.title { font-size: 13.5px; font-weight: 600; line-height: 1.35; margin: 0 0 6px; }
+.meta { font-size: 11px; color: #999; margin: 2px 0; }
+.tag {
+  display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(43,166,64,.16); color: #5ee380; font-size: 10px; font-weight: 600;
+}
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.del-btn {
+  border: 1px solid #5a2a32; background: rgba(255,0,51,.1); color: #ff7b8a;
+  border-radius: 999px; padding: 4px 10px; font-size: 11px; cursor: pointer;
+}
+.del-btn:hover { background: rgba(255,0,51,.22); }
+.del-btn[data-armed="1"] { background: #ff0033; color: #fff; border-color: #ff0033; }
+.empty {
+  max-width: 460px; margin: 90px auto; text-align: center; color: #aaa;
+  line-height: 1.6; font-size: 14px;
+}
+.empty strong { display: block; color: #f1f1f1; font-size: 18px; margin-bottom: 8px; }

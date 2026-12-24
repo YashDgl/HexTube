@@ -1,0 +1,59 @@
+appId: com.tubedesk.youtube
+productName: YouTube Desktop
+copyright: Copyright © 2026 YouTube Desktop
+
+directories:
+  output: dist
+  buildResources: build
+
+asar: true
+compression: normal
+removePackageScripts: true
+
+files:
+  - package.json
+  - src/**/*
+  - assets/icon.png
+  - assets/tray.png
+  - assets/tray@2x.png
+  - assets/icon-256.png
+  - "!**/*.map"
+  - "!**/.DS_Store"
+
+extraResources:
+  - from: bin
+    to: bin
+    filter:
+      - yt-dlp.exe
+      - ffmpeg.exe
+      - ffmpeg-LICENSE.txt
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: YouTube-Desktop-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: YouTube Desktop
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  artifactName: YouTube-Desktop-Setup-${version}.${ext}
+  deleteAppDataOnUninstall: false
+
+portable:
+  artifactName: YouTube-Desktop-Portable-${version}.${ext}
+
+publish: null

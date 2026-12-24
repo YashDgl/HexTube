@@ -1,0 +1,10 @@
+node_modules/
+dist/
+bin/*.exe
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+screenshots/
+scripts/*-probe.js

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can't reach YouTube</title>
+  <link rel="stylesheet" href="common/base.css">
+  <style>
+    body {
+      overflow: auto;
+      background:
+        radial-gradient(900px 500px at 50% 12%, rgba(255, 0, 51, 0.07), transparent 70%),
+        #0f0f0f;
+      user-select: none;
+    }
+
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .mark {
+      width: 82px;
+      height: 57px;
+      margin-bottom: 28px;
+      filter: drop-shadow(0 16px 36px rgba(255, 0, 51, 0.22));
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #ff5c78;
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: #f1f1f1;
+    }
+
+    .message {
+      margin: 12px 0 0;
+      max-width: 440px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #9a9a9a;
+    }
+
+    .code-pill {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #171717;
+      border: 1px solid #2b2b2b;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #8a8a8a;
+      max-width: 90vw;
+    }
+
+    .code-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      flex: none;
+    }
+
+    .code-pill code {
+      font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .actions .btn {
+      height: 38px;
+      padding: 0 20px;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .actions .btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .tips {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 660px;
+      width: 100%;
+    }
+
+    .tip {
+      background: #151515;
+      border: 1px solid #252525;
+      border-radius: 11px;
+      padding: 13px 14px;
+      text-align: left;
+    }
+
+    .tip h3 {
+      margin: 0 0 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d2d2d2;
+    }
+
+    .tip p {
+      margin: 0;
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: #6f6f6f;
+    }
+
+    .tip kbd {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #9c9c9c;
+      background: #1c1c1c;
+      border: 1px solid #303030;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+
+    .foot {
+      margin-top: 34px;
+      font-size: 10.5px;
+      color: #4a4a4a;
+    }
+
+    @media (max-width: 720px) {
+      .tips {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <svg class="mark" viewBox="0 0 30 21" aria-hidden="true">
+      <defs>
+        <linearGradient id="err-red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff1a40"/>
+          <stop offset="1" stop-color="#e60026"/>
+        </linearGradient>
+      </defs>
+      <rect width="30" height="21" rx="6.2" fill="url(#err-red)"/>
+      <path d="M12.1 6.2 20.1 10.5l-8 4.3z" fill="#fff"/>
+    </svg>
+
+    <p class="eyebrow">Playback interrupted</p>
+    <h1>Can’t reach YouTube</h1>
+    <p class="message" id="message">The page didn’t load. Check your internet connection and try again.</p>
+    <div class="code-pill"><span class="dot"></span><code id="code">—</code></div>
+
+    <div class="actions">
+      <a class="btn primary" href="https://www.youtube.com/" id="btn-retry">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        Try again
+      </a>
+      <a class="btn" href="https://www.youtube.com/">
+        <svg viewBox="0 0 24 24"><path d="M10 4H2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-10l-2-2z"/></svg>
+        Open YouTube home
+      </a>
+    </div>
+
+    <div class="tips">
+      <div class="tip">
+        <h3>Check your connection</h3>
+        <p>Make sure Wi-Fi or Ethernet is connected and other sites load normally.</p>
+      </div>
+      <div class="tip">
+        <h3>Try a reload</h3>
+        <p>Press <kbd>Ctrl</kbd> + <kbd>R</kbd> or the reload button in the toolbar.</p>
+      </div>
+      <div class="tip">
+        <h3>VPN or DNS</h3>
+        <p>If YouTube is blocked on this network, try another network or DNS provider.</p>
+      </div>
+    </div>
+
+    <p class="foot">YouTube Desktop · Unofficial client</p>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var code = params.get('code') || '';
+      var description = params.get('description') || '';
+      var message = document.getElementById('message');
+      var codeEl = document.getElementById('code');
+
+      var friendly = {
+        '-106': 'You appear to be offline. Connect to the internet and try again.',
+        '-105': 'YouTube’s address could not be resolved. Check your DNS or VPN settings.',
+        '-102': 'The connection was refused. A firewall, proxy or VPN may be blocking YouTube.',
+        '-118': 'The connection timed out before YouTube responded.',
+        '-2': 'The connection was interrupted while loading YouTube.',
+        '-7': 'The connection timed out. Try again in a moment.',
+        '-324': 'The request returned an empty response. Reloading usually fixes this.',
+        '-1': 'The YouTube renderer stopped unexpectedly. Reloading usually fixes this.'
+      };
+
+      if (friendly[code]) {
+        message.textContent = friendly[code];
+      } else if (description) {
+        message.textContent = description;
+      }
+
+      codeEl.textContent = code ? 'Error ' + code : 'No connection to YouTube';
+      document.title = 'Can’t reach YouTube';
+    })();
+  </script>
+</body>
+</html>
