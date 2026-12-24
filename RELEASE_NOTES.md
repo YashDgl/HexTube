@@ -26,6 +26,9 @@ Upgrading from **YouTube Desktop**? Your sign-in, settings, and offline download
 - Google sign-in through a temporary Edge/Chrome profile (cookies imported locally, temp profile deleted).
 - Settings panel with JSON Import/Export, AMOLED/custom colors, filters, mini player, tray, media keys.
 
+## Build integrity
+- VirusTotal scan of `HexTube-Setup-1.0.0.exe`: https://www.virustotal.com/gui/file/a63e86c021c7faf4399b2e5cd3d5c14aeb0af967546b4c298646febb5fd29bc4/detection
+
 ## Known limitations
 - Not a YouTube Premium subscription; DRM/Widevine streams are unavailable in standard Electron.
 - Ad blocking is best effort — YouTube changes frequently.
