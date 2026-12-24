@@ -4,17 +4,15 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 
 > This project is not affiliated with, endorsed by, or sponsored by YouTube or Google. It is not an Android APK port. The original Android package is ARM-based and cannot run natively on Windows, so this app provides the closest practical desktop equivalent using YouTube's web app.
 
-![Home](screenshots/02-home.png)
-
 ## Highlights
 
-- **Native-feeling window chrome** — custom 48px toolbar with page navigation, search, downloads, mini player, pinning, settings, and a responsive layout that adapts from 1600px desktops down to a 420px phone-sized window.
+- **Native-feeling window chrome** — custom 48px toolbar with page navigation, downloads, mini player, pinning, settings, and YouTube's own search bar, with a responsive layout that adapts from 1600px desktops down to a 420px phone-sized window.
 - **Ad-free experience (best effort)** — hides feed/display ads and automatically skips or fast-forwards video ads when possible. YouTube changes frequently; this is not a subscription replacement.
 - **SponsorBlock** — automatically skips sponsor reads, self-promotions, interaction reminders, intros, outros, previews, filler, and non-music sections. Categories are configurable.
 - **Return YouTube Dislike** — shows an approximate dislike count on the watch page with an unobtrusive pill next to the like/dislike buttons.
-- **Downloads** — YouTube's native Download button is left untouched. Press **Ctrl+D** or use the toolbar Download button to open our two-mode chooser (private in-app offline library or device file) with every quality.
-- **Two download modes** — choose **Save to this device** (yt-dlp files at best/4K/1440p/1080p/720p/480p/audio) or **Save inside the app** (max quality in a private offline library that plays only in HexTube and never appears in your Downloads folder). Use `Ctrl+D` for the chooser.
-- **DeArrow** — community titles/thumbnails, with per-setting title and thumbnail modes, a toggle icon, and optional title cleanup. Settings default to the originals, so nothing changes until you opt in.
+- **Downloads** — YouTube's native Download button is left untouched. Press **Ctrl+D** or use the toolbar Download button to open our two-mode chooser with every quality (Best/4K/1440p/1080p/720p/480p/Audio).
+- **Two download modes** — choose **Save to this device** (yt-dlp files saved to your Videos folder) or **Save inside the app** (same quality choices in a private offline library that plays only in HexTube, even without internet, and never appears in your Downloads folder). A **Downloads** shortcut in the sidebar under Watch Later opens your offline library directly.
+- **DeArrow** — community titles/thumbnails with per-setting title and thumbnail modes and optional title cleanup. Defaults keep originals, so nothing changes until you opt in.
 - **Feed filters & declutter** — keyword, duration and view-count filters, hide Shorts/community/live/mix/shelves/prompts, and a custom CSS selector box.
 - **Player controls** — SponsorBlock seekbar markers, loop with optional count, fine speed steps (`[` / `]`), exit fullscreen on end, sanitized copy-link button, redirect bypass, and toggles to hide player/watch-page clutter.
 - **Mini player** — a small always-on-top player that starts at the current playback position, with buttons to return to the main window or close.
@@ -22,7 +20,7 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 - **System integration** — tray icon, close-to-tray option, start with Windows, always-on-top, native notifications, and optional global media keys.
 - **Settings** — a categorized panel (Enhancements, DeArrow, Feed, Appearance, Player, Downloads, Privacy, System, About) with every preference saved locally, plus JSON Import/Export to back up or restore everything. Changes save automatically.
 - **Google account sign-in** — signs in through your installed Microsoft Edge or Google Chrome in a temporary profile, copies the resulting YouTube session into the app, then deletes the temporary profile.
-- **Modern dark UI** — YouTube's `#0f0f0f` palette, `#ff0033` accent, Roboto variable fonts, crisp hand-drawn SVG icons, and an animated splash screen.
+- **HexTube identity & dark UI** — original gradient hexagon logo, YouTube's `#0f0f0f` palette, Roboto variable fonts, crisp SVG icons, and an animated splash screen.
 
 ## Requirements
 
@@ -32,18 +30,20 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 
 ## Install
 
-Download the latest build from the `dist` folder:
+Download from the latest GitHub Release:
 
-- `HexTube-Setup-1.0.0.exe` — standard installer with Start menu and desktop shortcuts.
-- `HexTube-Portable-1.0.0.exe` — single-file portable build; no installation required.
+- [HexTube-Setup-1.0.0.exe](https://github.com/YashDgl/HexTube/releases/download/v1.0.0/HexTube-Setup-1.0.0.exe) — standard per-user installer with Start Menu and desktop shortcuts.
+- [HexTube-Portable-1.0.0.exe](https://github.com/YashDgl/HexTube/releases/download/v1.0.0/HexTube-Portable-1.0.0.exe) — single-file portable build; no installation required.
+
+Upgrading from the earlier “YouTube Desktop” name? Your existing sign-in, settings, and offline downloads are migrated automatically from `%APPDATA%\YouTube Desktop` to `%APPDATA%\HexTube` on first launch.
 
 The build is unsigned, so Windows SmartScreen may show a warning. Choose **More info → Run anyway** only if you trust the build. You can also build it yourself from source.
 
-> **Launching from source:** use `npm start` or the generated `dist` EXE / installed shortcut. Do **not** open `node_modules\electron\dist\electron.exe` directly — that is the stock Electron demo window, not this app.
+> **Launching from source:** use `npm start` or the installed shortcut. Do **not** open `node_modules\electron\dist\electron.exe` directly — that is the stock Electron demo window, not this app.
 
 ## Publishing & support
 
-The repo includes `.github/workflows/release.yml`: push a `v1.0.0` tag and GitHub Actions builds the installer + portable EXE automatically (it downloads `yt-dlp.exe` and `ffmpeg.exe` during the build, since binaries are gitignored). See `PRIVACY.md` and `TERMS.md` before publishing.
+The repo includes `.github/workflows/release.yml`: push a new version tag (e.g. `v1.0.1`) and GitHub Actions builds the installer + portable EXE automatically, downloading `yt-dlp.exe` and `ffmpeg.exe` during the build since those binaries are gitignored. See `PRIVACY.md` and `TERMS.md`.
 
 > **Monetization reality:** this is an unofficial client that removes ads, so YouTube Partner Program / AdSense revenue is not available and using Google/YouTube trademarks commercially is risky. Legitimate options are voluntary donations (GitHub Sponsors / Ko-fi) or selling an independent license key through Lemon Squeezy / Gumroad, with clear terms and no affiliation claims.
 
@@ -96,7 +96,7 @@ The runtime binaries are expected at `bin/yt-dlp.exe` and `bin/ffmpeg.exe` in de
 
 ### Building the icon
 
-The source icon is generated from `build/icon.ico` / `assets/icon.png`. To rebuild the icon set (requires Python and Pillow):
+The icon set (PNG, tray icons, multi-size ICO) is generated by `scripts/make_hexlogo.py`. To rebuild it (requires Python and Pillow):
 
 ```powershell
 npm run build:icon
@@ -111,12 +111,14 @@ src/
     browser-login.js  external Edge/Chrome sign-in and cookie import
     config.js       persistent settings and window state
     downloads.js    yt-dlp queue, progress parsing, history
-    extras.js       SponsorBlock and Return YouTube Dislike APIs
+    extras.js       SponsorBlock, Return YouTube Dislike and DeArrow APIs
     mini-server.js  loopback HTTP origin for the mini player (fixes embed error 153)
-  preload/          sandboxed bridges for YouTube, shell, downloads, settings, mini
+  preload/          sandboxed bridges for YouTube, shell, downloads, settings, mini, library, offline
   renderer/
     shell/          custom toolbar, splash, compact search
     downloads/      download manager UI
+    library/        offline downloads library (play/delete)
+    offline/        built-in YouTube-style offline video player
     settings/       preferences UI
     mini/           mini player UI
     error.html      offline/error page
@@ -143,4 +145,5 @@ MIT. Bundled third-party components keep their own licenses:
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — Unlicense
 - [FFmpeg](https://ffmpeg.org/) — LGPL/GPL (see `bin/ffmpeg-LICENSE.txt`)
 - [SponsorBlock](https://sponsor.ajay.app/) data — CC BY-NC-SA 4.0
+- [DeArrow](https://dearrow.ajay.app/) — community title/thumbnail data
 - [Return YouTube Dislike](https://returnyoutubedislike.com/) data — see project site
