@@ -106,7 +106,9 @@ async function applyNewerRelease() {
     return;
   }
   log(`INSTALLED ${version}`);
-  if (fs.existsSync(SHORTCUT)) {
+  if (fs.existsSync(INSTALLED_EXE)) {
+    spawn(INSTALLED_EXE, [], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  } else if (fs.existsSync(SHORTCUT)) {
     spawn('rundll32.exe', ['shell32.dll,ShellExec_RunDLL', `"${SHORTCUT}"`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
   }
 }
