@@ -1,0 +1,54 @@
+name: YouTube UI Watch
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check live YouTube UI compatibility
+        id: check
+        continue-on-error: true
+        run: npm run ui-check
+
+      - name: Upload diagnostic report
+        if: steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-check-report
+          path: ${{ env.TEMP }}\hextube-ui-check.json
+          if-no-files-found: ignore
+
+      - name: Open or update breakage issue
+        if: steps.check.outcome == 'failure'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $report = "$env:TEMP\hextube-ui-check.json"
+          $body = "Automated UI check failed at $(Get-Date -Format o).`n`n"
+          if (Test-Path $report) { $body += "````json`n$(Get-Content $report -Raw)`n````" }
+          else { $body += "No JSON report produced; see workflow logs." }
+          $existing = gh issue list --label youtube-breakage --state open --json number --limit 1 | ConvertFrom-Json
+          if ($existing.Count -gt 0) {
+            gh issue edit $existing[0].number --body $body
+          } else {
+            gh issue create --title "YouTube UI breakage detected" --body $body --label youtube-breakage
+          }

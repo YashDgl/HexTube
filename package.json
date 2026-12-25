@@ -1,7 +1,7 @@
 {
   "name": "hextube",
   "productName": "HexTube",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "HexTube — an unofficial Windows desktop client for YouTube with ad-free playback, SponsorBlock, DeArrow, offline downloads and a native-style window.",
   "main": "src/main/main.js",
   "author": "HexTube",
@@ -18,7 +18,9 @@
     "smoke": "electron . --smoke-test",
     "mini-test": "electron . --mini-test",
     "login-test": "electron . --login-test",
-    "ui-check": "electron scripts/ui-check.js"
+    "ui-check": "electron scripts/ui-check.js",
+    "signed-in-check": "electron scripts/signed-in-check.js",
+    "watchdog": "node scripts/watchdog.js"
   },
   "devDependencies": {
     "electron": "45.6.1",
