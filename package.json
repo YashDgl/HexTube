@@ -17,7 +17,8 @@
     "screenshot": "electron . --screenshot",
     "smoke": "electron . --smoke-test",
     "mini-test": "electron . --mini-test",
-    "login-test": "electron . --login-test"
+    "login-test": "electron . --login-test",
+    "ui-check": "electron scripts/ui-check.js"
   },
   "devDependencies": {
     "electron": "45.6.1",

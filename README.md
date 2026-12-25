@@ -92,6 +92,7 @@ npm install
 npm start            # run the app
 npm run dev          # run with DevTools shortcuts enabled
 npm run smoke        # verify YouTube playback and enhancement bootstrapping
+npm run ui-check     # live YouTube UI compatibility check (home, sidebar, search, Download button, playback)
 npm run screenshot   # capture UI screenshots into screenshots/
 npm run mini-test    # verify the mini player embed
 npm run login-test   # verify the external-browser sign-in handoff (cancels at the Google page)

@@ -26,6 +26,7 @@ npm run build:icon # regenerate HexTube PNG/ICO assets
 - Keep `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true` on webContents.
 - Never introduce telemetry, account servers, or cookie collection.
 - Keep upstream tool downloads pinned and hash-verified in `.github/workflows/release.yml`.
+- Run `npm run ui-check` whenever YouTube ships a UI change; it verifies the sidebar Downloads tab, search results, compact Download button, and playback against live YouTube.
 - Add defensive selectors for injected CSS/DOM features; YouTube's UI changes often.
 - Run `node --check` on JS files and `npm run smoke` before opening a PR.
 

@@ -1147,7 +1147,7 @@ function removeInjectedDownloadButton() {
   const rows = Array.from(document.querySelectorAll('#top-level-buttons-computed, #actions-inner'));
   const isVisible = (row) => {
     const r = row.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.top >= 0 && r.top < window.innerHeight;
+    return r.width > 0 && r.height > 0 && r.top >= -40;
   };
   const visible = Array.from(document.querySelectorAll('#top-level-buttons-computed')).find(isVisible)
     || Array.from(document.querySelectorAll('#actions-inner')).find(isVisible);
@@ -1192,7 +1192,14 @@ function injectOfflineSidebarEntry() {
   if (document.querySelector('.ytd-desktop-offline-entry')) return;
   const entries = Array.from(document.querySelectorAll('ytd-guide-entry-renderer, yt-guide-entry-view-model'));
   const watchLater = entries.find((el) => /Watch Later/i.test(el.textContent || ''));
-  if (!watchLater || !watchLater.parentElement) return;
+  const playlists = entries.find((el) => /Playlists/i.test(el.textContent || ''));
+  const subs = entries.find((el) => /Subscriptions/i.test(el.textContent || ''))
+    || document.querySelector('a[href="/feed/subscriptions"]');
+  const anchor = watchLater || playlists || subs;
+  if (!anchor) return;
+  const target = anchor.closest('ytd-guide-entry-renderer, yt-guide-entry-view-model, ytd-guide-collapsible-section-entry-renderer')
+    || anchor;
+  if (!target || !target.parentElement) return;
   const button = document.createElement('button');
   button.className = 'ytd-desktop-offline-entry';
   button.type = 'button';
@@ -1209,7 +1216,10 @@ function injectOfflineSidebarEntry() {
   label.textContent = 'Downloads';
   button.append(svg, label);
   button.addEventListener('click', () => ipcRenderer.send('nav:offlineLibrary'));
-  watchLater.parentElement.insertBefore(button, watchLater.nextSibling);
+  const section = target.closest('ytd-guide-collapsible-section-entry-renderer');
+  const container = section ? section.parentElement : target.parentElement;
+  const before = (watchLater || playlists) ? target.nextSibling : (section || target);
+  container.insertBefore(button, before);
 }
 
 setInterval(injectOfflineSidebarEntry, 1000);
