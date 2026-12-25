@@ -153,6 +153,27 @@ screenshots/        generated UI reference captures
 - [PRIVACY.md](PRIVACY.md) · [TERMS.md](TERMS.md)
 - [RELEASE_NOTES.md](RELEASE_NOTES.md) — v1.0.0 notes and SHA-256 checksums
 
+## FAQ — “Windows protected your PC” (SmartScreen)
+
+**Why does this warning appear?**
+HexTube is currently **unsigned**. A trusted Windows code-signing certificate costs money, and the free [SignPath Foundation](https://signpath.org/) program for open-source projects requires approval. SmartScreen warns about the missing publisher signature — it is **not** a virus detection.
+
+**How can I be sure the file is safe?**
+- The entire source is public under the MIT license and built automatically by GitHub Actions from the tagged commit.
+- Every release publishes **SHA-256 checksums** (see [RELEASE_NOTES.md](RELEASE_NOTES.md)) and a **VirusTotal** report link.
+- No telemetry, no accounts, no servers, and no passwords are collected — see [PRIVACY.md](PRIVACY.md).
+
+**How do I install it?**
+1. Download **only** from the [GitHub Releases](https://github.com/YashDgl/HexTube/releases) page — avoid third-party mirrors.
+2. Optionally verify the checksum in PowerShell:
+   ```powershell
+   Get-FileHash .\HexTube-Setup-1.0.0.exe -Algorithm SHA256
+   ```
+   Compare it to the hash in `RELEASE_NOTES.md`.
+3. When Windows shows the warning, click **More info → Run anyway**.
+
+Signed builds are planned if the project is approved for free OSS signing via SignPath Foundation; see the [Code signing policy](#code-signing-policy) below.
+
 ## Code signing policy
 
 Free code signing for qualifying open-source releases is provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), once the project is approved. Signed builds are produced from the tagged source in this repository via GitHub Actions.

@@ -34,6 +34,14 @@ Upgrading from **YouTube Desktop**? Your sign-in, settings, and offline download
 - Ad blocking is best effort — YouTube changes frequently.
 - Only download content you have the rights to keep.
 
+## FAQ — Windows SmartScreen warning
+
+**Why does Windows say "protected your PC"?** HexTube is unsigned. Trusted code-signing certificates cost money, and free OSS signing via SignPath Foundation requires approval. The warning is about the missing signature, **not** a malware detection.
+
+**Safety checks:** public MIT source built by GitHub Actions from the tagged commit, published SHA-256 checksums above, a clean VirusTotal report, and no telemetry or servers (`PRIVACY.md`).
+
+**Install safely:** download only from GitHub Releases, optionally verify with `Get-FileHash .\HexTube-Setup-1.0.0.exe -Algorithm SHA256`, then click **More info → Run anyway**.
+
 ## Security
 Report vulnerabilities privately via GitHub Security Advisories — see `SECURITY.md`.
 
