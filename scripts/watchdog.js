@@ -56,6 +56,14 @@ function isNewer(remote, local) {
 }
 
 function installedVersion() {
+  if (fs.existsSync(INSTALLED_EXE)) {
+    const res = spawnSync('powershell.exe', [
+      '-NoProfile', '-Command',
+      `(Get-Item '${INSTALLED_EXE}').VersionInfo.ProductVersion`,
+    ], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+    const found = String(res.stdout || '').trim().match(/\d+\.\d+\.\d+/);
+    if (found) return found[0];
+  }
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(PROJECT, 'package.json'), 'utf8'));
     return String(pkg.version || '0');
