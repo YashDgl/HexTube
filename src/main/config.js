@@ -92,6 +92,9 @@ const DEFAULT_CONFIG = {
     shortLinks: false,
     bypassRedirects: true,
   },
+  updates: {
+    autoCheck: true,
+  },
   series: {
     enabled: false,
   },
@@ -249,6 +252,8 @@ function sanitize(cfg) {
   const privacy = section(cfg, 'privacy');
   boolMap(privacy, DEFAULT_CONFIG.privacy, ['ghostMode', 'sanitizeLinks', 'shortLinks', 'bypassRedirects']);
 
+  const updates = section(cfg, 'updates');
+  updates.autoCheck = Boolean(updates.autoCheck);
   const series = section(cfg, 'series');
   series.enabled = Boolean(series.enabled);
 

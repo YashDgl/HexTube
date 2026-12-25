@@ -16,6 +16,74 @@
   let hideTimer = null;
   let loop = false;
   let dragging = false;
+  const boostLevels = [1, 1.5, 2, 3];
+  let audioContext = null;
+  let gainNode = null;
+  let boostEnabled = false;
+  let boostLevel = 1;
+
+  function setBoostEnabled(enabled) {
+    boostEnabled = Boolean(enabled);
+    $('btn-boost').hidden = !boostEnabled;
+    if (!boostEnabled) {
+      boostLevel = 1;
+      if (gainNode) gainNode.gain.value = 1;
+      localStorage.setItem('hextube.offlineBoost', '1');
+    }
+  }
+
+  function applyBoost() {
+    const btn = $('btn-boost');
+    btn.textContent = boostEnabled && boostLevel > 1 ? `${boostLevel}x` : '1x';
+    if (!boostEnabled || boostLevel <= 1) {
+      if (gainNode) gainNode.gain.value = 1;
+      localStorage.setItem('hextube.offlineBoost', '1');
+      return;
+    }
+    try {
+      if (!gainNode) {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) throw new Error('Web Audio unavailable');
+        audioContext = new Context();
+        const source = audioContext.createMediaElementSource(player);
+        gainNode = audioContext.createGain();
+        source.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+      }
+      gainNode.gain.value = boostLevel;
+      if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    } catch {
+      boostLevel = 1;
+      btn.textContent = '1x';
+      toast('Volume boost unavailable');
+    }
+    localStorage.setItem('hextube.offlineBoost', String(boostLevel));
+  }
+
+  $('btn-boost').addEventListener('click', () => {
+    if (!boostEnabled) return;
+    const index = boostLevels.indexOf(boostLevel);
+    boostLevel = boostLevels[(index + 1) % boostLevels.length];
+    applyBoost();
+    toast(`Volume boost ${boostLevel}x`);
+  });
+
+  if (window.offlinePlayer && window.offlinePlayer.onSettings) {
+    window.offlinePlayer.onSettings((cfg) => setBoostEnabled(cfg && cfg.player && cfg.player.volumeBoost));
+  }
+  if (window.offlinePlayer && window.offlinePlayer.getSettings) {
+    window.offlinePlayer.getSettings()
+      .then((cfg) => {
+        setBoostEnabled(cfg && cfg.player && cfg.player.volumeBoost);
+        if (boostEnabled) {
+          const saved = Number(localStorage.getItem('hextube.offlineBoost')) || 1;
+          boostLevel = boostLevels.reduce((best, level) => (Math.abs(level - saved) < Math.abs(best - saved) ? level : best), 1);
+          if (boostLevel > 1) applyBoost();
+          else $('btn-boost').textContent = '1x';
+        }
+      })
+      .catch(() => {});
+  }
 
   function toast(message) {
     const el = $('toast');

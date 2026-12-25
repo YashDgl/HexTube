@@ -206,6 +206,7 @@ let settings = {
   player: {},
   page: {},
   privacy: {},
+  series: { enabled: false },
   downloadButton: true,
 };
 
@@ -1159,7 +1160,8 @@ function removeInjectedDownloadButton() {
 
   for (const child of Array.from(visible.children)) {
     if (child.classList.contains('ytd-desktop-download-btn')
-      || child.classList.contains('ytd-desktop-ryd-pill')) continue;
+      || child.classList.contains('ytd-desktop-ryd-pill')
+      || child.classList.contains('ytd-desktop-series-pill')) continue;
     if (/download/i.test(actionChildLabel(child))) {
       child.style.setProperty('display', 'none', 'important');
     }
@@ -1473,4 +1475,172 @@ function keepInjected() {
   removeInjectedDownloadButton();
   injectOfflineSidebarEntry();
   replaceFeedMenuDownload();
+  updateSeriesTracker();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Series / playlist episode tracker                                            */
+/* -------------------------------------------------------------------------- */
+
+const SERIES_STORAGE_KEY = 'hextube.series.v1';
+const SERIES_CSS = `
+  .ytd-desktop-series-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 12px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.24);
+    background: rgba(255,255,255,.08); color: #f1f1f1;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    box-sizing: border-box; cursor: pointer;
+  }
+  .ytd-desktop-series-pill:hover { background: rgba(255,255,255,.16); }
+  .ytd-desktop-series-pill::before { content: '↻'; font-size: 15px; }
+`;
+let seriesCssKey = null;
+let lastSeriesSaveAt = 0;
+
+function readSeriesMap() {
+  try { return JSON.parse(localStorage.getItem(SERIES_STORAGE_KEY) || '{}') || {}; }
+  catch { return {}; }
+}
+
+function writeSeriesMap(map) {
+  try { localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(map)); } catch {}
+}
+
+function formatSeriesTime(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    : `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function getPlayerTime() {
+  const player = document.querySelector('#movie_player');
+  try {
+    if (player && typeof player.getCurrentTime === 'function') return Math.max(0, Number(player.getCurrentTime()) || 0);
+  } catch {}
+  const video = document.querySelector('#movie_player video');
+  return video ? Math.max(0, Number(video.currentTime) || 0) : 0;
+}
+
+function getWatchTitle() {
+  const el = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, h1.title');
+  const text = (el && el.textContent) || document.title.replace(/\s*-\s*YouTube\s*$/, '');
+  return String(text || '').trim();
+}
+
+function recordSeriesProgress(listId, videoId) {
+  if (!listId || !videoId || Date.now() - lastSeriesSaveAt < 2500) return;
+  const map = readSeriesMap();
+  const prev = map[listId] || {};
+  const sameVideo = prev.videoId === videoId;
+  const time = Math.round(getPlayerTime());
+  // Wait until the video is actually playing before switching the saved episode,
+  // so opening a playlist link doesn't immediately erase the previous episode.
+  if (time < 3) return;
+  if (sameVideo && prev.time > time + 5 && time < 20) return;
+  lastSeriesSaveAt = Date.now();
+  map[listId] = {
+    videoId,
+    title: sameVideo && prev.title ? prev.title : getWatchTitle(),
+    time,
+    playlistTitle: prev.playlistTitle || '',
+    at: Date.now(),
+  };
+  writeSeriesMap(map);
+}
+
+function clearSeriesPills() {
+  document.querySelectorAll('.ytd-desktop-series-pill').forEach((el) => el.remove());
+}
+
+function makeSeriesPill(label, onClick) {
+  const button = document.createElement('button');
+  button.className = 'ytd-desktop-series-pill';
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    onClick();
+  });
+  return button;
+}
+
+function updateSeriesTracker() {
+  if (!settings.series || !settings.series.enabled) {
+    clearSeriesPills();
+    return;
+  }
+  if (!seriesCssKey) {
+    try { seriesCssKey = webFrame.insertCSS(SERIES_CSS); } catch {}
+  }
+  const params = new URLSearchParams(location.search);
+  const listId = params.get('list') || '';
+  const videoId = params.get('v') || '';
+  if (!listId) {
+    clearSeriesPills();
+    return;
+  }
+  const saved = readSeriesMap()[listId];
+  if (!saved || !saved.videoId) {
+    clearSeriesPills();
+    return;
+  }
+
+  const isWatch = /^\/watch\/?$/.test(location.pathname);
+  const isPlaylist = /^\/playlist\/?$/.test(location.pathname);
+  if (isWatch && videoId) {
+    recordSeriesProgress(listId, videoId);
+  }
+
+  if (document.querySelector('.ytd-desktop-series-pill')) return;
+
+  if (isWatch && videoId && saved.videoId === videoId && saved.time > 8 && getPlayerTime() < saved.time - 5) {
+    const pill = makeSeriesPill(`Resume at ${formatSeriesTime(saved.time)}`, () => {
+      const player = document.querySelector('#movie_player');
+      if (player && typeof player.seekTo === 'function') {
+        player.seekTo(saved.time, true);
+      } else {
+        const video = document.querySelector('#movie_player video');
+        if (video) video.currentTime = saved.time;
+      }
+      pill.remove();
+    });
+    pill.title = 'Continue from your last watched position';
+    const row = Array.from(document.querySelectorAll('#top-level-buttons-computed, #actions-inner'))
+      .find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.top >= -40;
+      });
+    if (row) row.appendChild(pill);
+  } else if (isWatch && videoId && saved.videoId !== videoId) {
+    const label = saved.title ? `Resume ${saved.title.slice(0, 42)}` : 'Resume last episode';
+    const pill = makeSeriesPill(label, () => {
+      const target = `https://www.youtube.com/watch?v=${encodeURIComponent(saved.videoId)}`
+        + `&list=${encodeURIComponent(listId)}`
+        + (saved.time > 5 ? `&t=${Math.floor(saved.time)}s` : '');
+      location.assign(target);
+    });
+    pill.title = 'Jump to your last watched episode in this playlist';
+    const row = Array.from(document.querySelectorAll('#top-level-buttons-computed, #actions-inner'))
+      .find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.top >= -40;
+      });
+    if (row) row.appendChild(pill);
+  } else if (isPlaylist) {
+    const label = saved.time > 5
+      ? `Resume ${(saved.title || 'last episode').slice(0, 36)} at ${formatSeriesTime(saved.time)}`
+      : `Resume ${(saved.title || 'last episode').slice(0, 42)}`;
+    const pill = makeSeriesPill(label, () => {
+      location.assign(`https://www.youtube.com/watch?v=${encodeURIComponent(saved.videoId)}`
+        + `&list=${encodeURIComponent(listId)}`
+        + (saved.time > 5 ? `&t=${Math.floor(saved.time)}s` : ''));
+    });
+    pill.title = 'Jump to your last watched episode in this playlist';
+    const header = document.querySelector('#playlist-header, ytd-playlist-header-renderer');
+    if (header) header.appendChild(pill);
+  }
 }

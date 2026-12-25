@@ -20,7 +20,8 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 - **Player controls** — SponsorBlock seekbar markers, loop with optional count, fine speed steps (`[` / `]`), exit fullscreen on end, sanitized copy-link button, redirect bypass, and toggles to hide player/watch-page clutter.
 - **Mini player** — a small always-on-top player that starts at the current playback position, with buttons to return to the main window or close.
 - **Background playback** — audio continues when the window is minimized or hidden in the tray.
-- **System integration** — tray icon, close-to-tray option, start with Windows, always-on-top, native notifications, and optional global media keys.
+- **System integration** — tray icon, close-to-tray option, start with Windows, always-on-top, native notifications, optional global media keys, and an automatic in-app updater that checks GitHub Releases and verifies the installer's SHA-256 digest before updating.
+- **Privacy & series tools** — Ghost mode blocks YouTube watch-time/QoE/analytics pings; the offline player supports Web Audio volume boost up to 300%; Series tracker remembers your last watched episode and timestamp in a playlist and offers a one-click Resume pill.
 - **Settings** — a categorized panel (Enhancements, DeArrow, Feed, Appearance, Player, Downloads, Privacy, System, About) with every preference saved locally, plus JSON Import/Export to back up or restore everything. Changes save automatically.
 - **Google account sign-in** — signs in through your installed Microsoft Edge or Google Chrome in a temporary profile, copies the resulting YouTube session into the app, then deletes the temporary profile.
 - **HexTube identity & dark UI** — original gradient hexagon logo, YouTube's `#0f0f0f` palette, Roboto variable fonts, crisp SVG icons, and an animated splash screen.
@@ -140,7 +141,7 @@ screenshots/        generated UI reference captures
 
 - **Not premium content.** YouTube's paid/DRM streams (movies, some Premium-only content) require Widevine, which standard Electron builds do not ship. Regular videos, live streams, Shorts, and music play normally.
 - **Ad skipping is best effort.** YouTube's player changes often; the injected enhancer is written defensively, but an update may temporarily reduce its effectiveness.
-- **Some settings are stored but not yet wired.** Ghost mode's telemetry blocking, volume boost above 100%, scoped search buttons, series tracking, and automatic clipboard rewriting are not enabled in this build; the controls are saved for future phases. Most hiding/filtering/theme/player toggles work immediately.
+- **Some settings are stored but not yet wired.** Scoped search buttons and automatic clipboard rewriting are saved for future phases. Ghost-mode telemetry blocking, offline volume boost, and series tracking are enabled. Most hiding/filtering/theme/player toggles work immediately.
 - **Sign-in uses your real browser.** Google blocks Electron's embedded Chromium, so sign-in opens Edge/Chrome in a temporary profile and imports the resulting YouTube cookies. Google may occasionally invalidate transferred sessions; if the account avatar disappears, sign in again. See [Signing in to Google](#signing-in-to-google).
 - **Only download content you have the rights to keep.** Downloading may be subject to YouTube's Terms of Service in your region.
 - **Unsigned build.** No code-signing certificate is configured. SmartScreen warnings are expected.

@@ -24,6 +24,7 @@
   const versionNode = $('#version-node');
   const versionYtdlp = $('#version-ytdlp');
 
+  const btnCheckUpdates = $('#btn-check-updates');
   const btnReset = $('#btn-reset');
   const btnExport = $('#btn-export');
   const btnImport = $('#btn-import');
@@ -300,6 +301,25 @@
       }
     } catch {}
   }
+
+  btnCheckUpdates.addEventListener('click', async () => {
+    btnCheckUpdates.disabled = true;
+    btnCheckUpdates.textContent = 'Checking…';
+    try {
+      const release = await api.checkUpdates(true);
+      if (release) {
+        showToast(`HexTube ${release.version} available — installing…`);
+        api.installUpdates();
+        return;
+      }
+      showToast('You are on the latest version');
+    } catch {
+      showToast('Could not check for updates');
+    } finally {
+      btnCheckUpdates.disabled = false;
+      btnCheckUpdates.textContent = 'Check now';
+    }
+  });
 
   /* ------------------------------------------------------------------------ */
   /* Init                                                                      */

@@ -37,6 +37,7 @@ const {
 const { DownloadManager, QUALITY_LABELS, extractVideoId } = require('./downloads');
 const { getSponsorSegments, getDislikes, getDeArrow } = require('./extras');
 const { createMiniServer } = require('./mini-server');
+const updater = require('./updater');
 const {
   beginBrowserSignIn,
   cancelBrowserSignIn,
@@ -115,6 +116,7 @@ let lastFailedUrl = '';
 let toolbarReady = false;
 let toolbarExpanded = false;
 let lastActiveCount = -1;
+let updateInfo = null;
 
 function bootstrap() {
   app.setName(APP_NAME);
@@ -172,6 +174,7 @@ async function onReady() {
   createTray();
   applyAllSettings({ initial: true });
   applyLoginItem();
+  setTimeout(() => runUpdateCheck(false), 8000);
 
   if (SMOKE_TEST) scheduleSmokeTest();
   if (SCREENSHOT) scheduleScreenshots();
@@ -1112,6 +1115,7 @@ async function showAppMenu() {
     { label: 'Offline library', click: showOfflineLibrary },
     { label: 'Mini player', accelerator: 'Ctrl+Shift+P', click: openMiniPlayer },
     { label: 'Settings', accelerator: 'Ctrl+,', click: openSettingsWindow },
+    { label: 'Check for updates…', click: () => runUpdateCheck(true) },
     { type: 'separator' },
     {
       label: signedIn ? 'Switch YouTube account...' : 'Sign in to YouTube...',
@@ -1222,6 +1226,31 @@ async function startDownload(quality, offline = false, targetId = null) {
     return job;
   } catch (err) {
     toast(`Could not start download: ${err.message}`, 'error');
+  }
+}
+
+async function runUpdateCheck(force = false) {
+  const release = await updater.check({ force, autoCheck: config.updates && config.updates.autoCheck !== false });
+  if (!release) {
+    if (force) toast('You are on the latest version of HexTube.', 'info');
+    return null;
+  }
+  updateInfo = release;
+  toast(`HexTube ${release.version} is available`, 'info', {
+    label: 'Update now',
+    action: 'update-install',
+  });
+  return release;
+}
+
+async function installUpdate() {
+  if (!updateInfo) return;
+  toast('Downloading update…', 'info');
+  try {
+    const file = await updater.download(updateInfo);
+    updater.installAndRestart(file);
+  } catch (err) {
+    toast(`Update failed: ${err.message}`, 'error');
   }
 }
 
@@ -1614,6 +1643,9 @@ function broadcastSettings() {
   if (downloadsWindow && !downloadsWindow.isDestroyed()) {
     downloadsWindow.webContents.send('settings:update', config);
   }
+  if (offlineWindow && !offlineWindow.isDestroyed()) {
+    offlineWindow.webContents.send('settings:update', pub);
+  }
 }
 
 function applyAllSettings({ initial = false } = {}) {
@@ -1895,6 +1927,30 @@ function setupAdBlocking(ses) {
   } catch (err) {
     console.warn('[ads] network blocker unavailable:', err && err.message);
   }
+
+  // Ghost mode: cancel watch-time/QoE/analytics pings only. Never touches
+  // player manifests, media URLs, login, or search.
+  const telemetry = [
+    '*://www.youtube.com/api/stats/watchtime*',
+    '*://*.youtube.com/api/stats/watchtime*',
+    '*://youtube.com/api/stats/watchtime*',
+    '*://www.youtube.com/api/stats/qoe*',
+    '*://*.youtube.com/api/stats/qoe*',
+    '*://youtube.com/api/stats/qoe*',
+    '*://www.youtube.com/api/stats/playback*',
+    '*://*.youtube.com/api/stats/playback*',
+    '*://youtube.com/api/stats/playback*',
+    '*://www.youtube.com/api/live_stats*',
+    '*://*.youtube.com/api/live_stats*',
+    '*://youtube.com/api/live_stats*',
+    '*://*.google-analytics.com/*',
+    '*://*.googletagmanager.com/*',
+  ];
+  try {
+    ses.webRequest.onBeforeRequest({ urls: telemetry }, (details, callback) => {
+      callback({ cancel: Boolean(config && config.privacy && config.privacy.ghostMode) });
+    });
+  } catch {}
 }
 
 function setupIpc() {
@@ -1995,6 +2051,8 @@ function setupIpc() {
       return null;
     }
   });
+  ipcMain.handle('updates:check', (event, force) => runUpdateCheck(Boolean(force)));
+  ipcMain.on('updates:install', () => installUpdate());
   ipcMain.handle('settings:versions', async () => ({
     app: app.getVersion(),
     electron: process.versions.electron,
@@ -2126,6 +2184,7 @@ function setupIpc() {
     else if (action === 'open-settings') openSettingsWindow();
     else if (action === 'sign-in') startBrowserSignIn();
     else if (action === 'open-youtube-browser') openExternal(HOME_URL);
+    else if (action === 'update-install') installUpdate();
     else if (action === 'open-last-download') {
       const last = downloadManager?.list().find((j) => j.status === 'completed' && j.filePath);
       if (last) shell.showItemInFolder(last.filePath);
