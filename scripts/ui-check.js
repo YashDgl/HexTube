@@ -44,6 +44,12 @@ app.whenReady().then(async () => {
   });
 
   const results = { ok: true, issues: [] };
+  const consoleErrors = [];
+  win.webContents.on('console-message', (event, level, message) => {
+    if (level >= 3 && /insertBefore|NotFoundError|Failed to execute/i.test(message)) {
+      consoleErrors.push(message);
+    }
+  });
   const check = (name, passed, detail) => {
     results[name] = { passed, detail };
     if (!passed) { results.ok = false; results.issues.push(`${name}: ${detail}`); }
@@ -96,6 +102,8 @@ app.whenReady().then(async () => {
     results.ok = false;
     results.issues.push(`exception: ${err.message}`);
   }
+
+  check('noDomErrors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
   const out = path.join(os.tmpdir(), 'hextube-ui-check.json');
   fs.writeFileSync(out, JSON.stringify(results, null, 2), 'utf8');

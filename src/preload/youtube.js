@@ -1191,7 +1191,12 @@ function injectOfflineSidebarEntry() {
   document.querySelectorAll('.ytd-desktop-offline-entry').forEach((el) => {
     if (el.closest('#header')) el.remove();
   });
+  // Hide YouTube's native Downloads entry so ours is the single Downloads shortcut.
+  const nativeDownloads = document.querySelector('ytd-guide-downloads-entry-renderer');
+  document.querySelectorAll('ytd-guide-downloads-entry-renderer, ytd-guide-entry-renderer#downloads-entry')
+    .forEach((el) => el.style.setProperty('display', 'none', 'important'));
   if (document.querySelector('.ytd-desktop-offline-entry')) return;
+
   const entries = Array.from(document.querySelectorAll('ytd-guide-entry-renderer, yt-guide-entry-view-model'));
   const watchLater = entries.find((el) => /Watch Later/i.test(el.textContent || ''));
   const playlists = entries.find((el) => /Playlists/i.test(el.textContent || ''));
@@ -1202,6 +1207,7 @@ function injectOfflineSidebarEntry() {
   const target = anchor.closest('ytd-guide-entry-renderer, yt-guide-entry-view-model, ytd-guide-collapsible-section-entry-renderer')
     || anchor;
   if (!target || !target.parentElement) return;
+
   const button = document.createElement('button');
   button.className = 'ytd-desktop-offline-entry';
   button.type = 'button';
@@ -1218,9 +1224,23 @@ function injectOfflineSidebarEntry() {
   label.textContent = 'Downloads';
   button.append(svg, label);
   button.addEventListener('click', () => ipcRenderer.send('nav:offlineLibrary'));
-  const section = target.closest('ytd-guide-collapsible-section-entry-renderer');
-  const container = section ? section.parentElement : target.parentElement;
-  const before = (watchLater || playlists) ? target.nextSibling : (section || target);
+
+  // `before` MUST be a child of `container`, or insertBefore throws NotFoundError.
+  let container;
+  let before;
+  if (watchLater || playlists) {
+    const row = watchLater || playlists;
+    container = row.parentElement;
+    before = (nativeDownloads && nativeDownloads.parentElement === container)
+      ? nativeDownloads
+      : row.nextSibling;
+  } else {
+    const section = target.closest('ytd-guide-collapsible-section-entry-renderer');
+    container = section ? section.parentElement : target.parentElement;
+    before = section || target;
+  }
+  if (!container) return;
+  if (before && before.parentElement !== container) before = null;
   container.insertBefore(button, before);
 }
 
