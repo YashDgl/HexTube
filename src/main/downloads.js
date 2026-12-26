@@ -8,12 +8,12 @@ const crypto = require('node:crypto');
 const readline = require('node:readline');
 
 const QUALITY_SELECTORS = {
-  best: 'bv*+ba/b',
-  2160: 'bv*[height<=2160][ext=mp4]+ba[ext=m4a]/b[height<=2160][ext=mp4]/bv*[height<=2160]+ba/b[height<=2160]',
-  1440: 'bv*[height<=1440][ext=mp4]+ba[ext=m4a]/b[height<=1440][ext=mp4]/bv*[height<=1440]+ba/b[height<=1440]',
-  1080: 'bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b[height<=1080]',
-  720: 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]',
-  480: 'bv*[height<=480][ext=mp4]+ba[ext=m4a]/b[height<=480][ext=mp4]/bv*[height<=480]+ba/b[height<=480]',
+  best: 'bv*+ba/bv*/b',
+  2160: 'bv*[height<=2160]+ba/b[height<=2160]/bv*[height<=2160]/b',
+  1440: 'bv*[height<=1440]+ba/b[height<=1440]/bv*[height<=1440]/b',
+  1080: 'bv*[height<=1080]+ba/b[height<=1080]/bv*[height<=1080]/b',
+  720: 'bv*[height<=720]+ba/b[height<=720]/bv*[height<=720]/b',
+  480: 'bv*[height<=480]+ba/b[height<=480]/bv*[height<=480]/b',
   audio: 'ba/b',
 };
 
@@ -220,6 +220,13 @@ class DownloadManager extends EventEmitter {
 
     if (job.status === 'cancelled') return;
     await this.download(job);
+    if (job.status === 'failed' && /Requested format is not available/i.test(job.error || '')) {
+      job.status = 'downloading';
+      job.error = '';
+      job.progress = 0;
+      this.emitJob(job);
+      await this.download(job, QUALITY_SELECTORS.best);
+    }
   }
 
   async getCookieArgs() {
@@ -302,11 +309,11 @@ class DownloadManager extends EventEmitter {
     });
   }
 
-  async download(job) {
+  async download(job, selectorOverride = null) {
     const cookieArgs = await this.getCookieArgs();
     return new Promise((resolve) => {
       const outputDir = job.offline ? this.offlineDir : this.outputDir;
-      const selector = QUALITY_SELECTORS[job.quality] || QUALITY_SELECTORS.best;
+      const selector = selectorOverride || QUALITY_SELECTORS[job.quality] || QUALITY_SELECTORS.best;
       const isAudio = job.quality === 'audio';
       const outputTemplate = path.join(outputDir, '%(title)s [%(id)s].%(ext)s');
       const args = [
