@@ -22,6 +22,7 @@ const {
 } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const { fileURLToPath } = require('node:url');
 const { pathToFileURL } = require('node:url');
 const {
@@ -55,6 +56,8 @@ const PRELOAD_DIR = path.join(__dirname, '..', 'preload');
 const RENDERER_DIR = path.join(__dirname, '..', 'renderer');
 const ASSETS_DIR = path.join(ROOT, 'assets');
 const BIN_DIR = app.isPackaged ? path.join(process.resourcesPath, 'bin') : path.join(ROOT, 'bin');
+const YTDLP_PINNED_VERSION = '2026.12.12';
+const YTDLP_PINNED_SHA256 = '4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6';
 // Migrate existing signed-in profile, settings and offline downloads from the
 // previous "YouTube Desktop" name so renaming never loses user data.
 const LEGACY_USERDATA_NAME = 'YouTube Desktop';
@@ -170,6 +173,7 @@ async function onReady() {
   setupIpc();
   setupSession();
   createDownloadManager();
+  setTimeout(() => ensureYtdlpUpToDate(), 3000);
   createMainWindow();
   createTray();
   applyAllSettings({ initial: true });
@@ -1829,6 +1833,40 @@ async function youtubeCookieFile() {
   } catch {
     return '';
   }
+}
+
+async function ensureYtdlpUpToDate() {
+  if (!downloadManager) return;
+  try {
+    const version = await downloadManager.version();
+    if (version === YTDLP_PINNED_VERSION) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    let buffer;
+    try {
+      const res = await fetch(
+        `https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_PINNED_VERSION}/yt-dlp.exe`,
+        { signal: controller.signal, headers: { 'User-Agent': `HexTube/${app.getVersion()}` } }
+      );
+      if (!res.ok) return;
+      buffer = Buffer.from(await res.arrayBuffer());
+    } finally { clearTimeout(timer); }
+    if (crypto.createHash('sha256').update(buffer).digest('hex') !== YTDLP_PINNED_SHA256) return;
+    const target = path.join(BIN_DIR, 'yt-dlp.exe');
+    let dest = target;
+    try {
+      const tmp = `${target}.new`;
+      fs.writeFileSync(tmp, buffer);
+      fs.renameSync(tmp, target);
+    } catch {
+      const fallbackDir = path.join(app.getPath('userData'), 'bin');
+      fs.mkdirSync(fallbackDir, { recursive: true });
+      dest = path.join(fallbackDir, 'yt-dlp.exe');
+      fs.writeFileSync(dest, buffer);
+    }
+    downloadManager.setYtdlp(dest);
+    console.log('[downloads] Updated yt-dlp to', YTDLP_PINNED_VERSION);
+  } catch {}
 }
 
 function createDownloadManager() {

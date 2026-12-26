@@ -71,6 +71,13 @@ class DownloadManager extends EventEmitter {
     if (dir && typeof dir === 'string') this.outputDir = dir;
   }
 
+  setYtdlp(exePath) {
+    if (exePath && fs.existsSync(exePath)) {
+      this.ytdlp = exePath;
+      this.ytdlpVersion = '';
+    }
+  }
+
   getJob(id) {
     return this.jobs.get(id) || null;
   }
