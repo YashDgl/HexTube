@@ -1,5 +1,10 @@
 # HexTube
 
+[![CI](https://github.com/YashDgl/HexTube/actions/workflows/ci.yml/badge.svg)](https://github.com/YashDgl/HexTube/actions/workflows/ci.yml)
+[![YouTube UI Watch](https://github.com/YashDgl/HexTube/actions/workflows/ui-watch.yml/badge.svg)](https://github.com/YashDgl/HexTube/actions/workflows/ui-watch.yml)
+[![Latest release](https://img.shields.io/github/v/release/YashDgl/HexTube?color=ff0033)](https://github.com/YashDgl/HexTube/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A polished, unofficial Windows desktop client for YouTube, built with Electron. It wraps the real YouTube experience in a native window and adds the quality-of-life features people expect from a desktop app — a responsive toolbar, SponsorBlock skipping, Return YouTube Dislike counts, one-click yt-dlp downloads, a mini player, tray support, and system-wide media keys.
 
 > This project is not affiliated with, endorsed by, or sponsored by YouTube or Google. It is not an Android APK port. The original Android package is ARM-based and cannot run natively on Windows, so this app provides the closest practical desktop equivalent using YouTube's web app.

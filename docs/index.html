@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HexTube — Unofficial YouTube Desktop Client for Windows</title>
+  <meta name="description" content="HexTube is a free, open-source Windows desktop client for YouTube with SponsorBlock, DeArrow, offline downloads, private offline library, and ad-free playback.">
+  <meta property="og:title" content="HexTube — YouTube Desktop Client for Windows">
+  <meta property="og:description" content="Ad-free viewing, SponsorBlock, DeArrow, every-quality downloads and a private offline library. Free and open source.">
+  <meta property="og:image" content="https://YashDgl.github.io/HexTube/logo.png">
+  <style>
+    :root { color-scheme: dark; --bg:#0f0f0f; --card:#181818; --line:#303030; --fg:#f1f1f1; --muted:#aaa; --accent:#ff0033; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 Roboto, Arial, sans-serif; }
+    a { color:#8ab4f8; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { max-width:980px; margin:auto; padding:28px 20px; display:flex; align-items:center; gap:14px; }
+    header img { width:44px; height:44px; }
+    header strong { font-size:1.25rem; letter-spacing:.3px; }
+    header nav { margin-left:auto; display:flex; gap:20px; }
+    .hero { max-width:980px; margin:auto; padding:40px 20px 20px; text-align:center; }
+    .hero h1 { font-size:clamp(2rem,5vw,3.2rem); margin:0 0 12px; line-height:1.15; }
+    .hero p { color:var(--muted); max-width:660px; margin:0 auto 24px; font-size:1.1rem; }
+    .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:20px; font-weight:600; background:var(--accent); color:#fff; border:1px solid var(--accent); }
+    .btn:hover { text-decoration:none; filter:brightness(1.12); }
+    .btn.secondary { background:transparent; color:var(--fg); border-color:var(--line); }
+    .shot { display:block; max-width:960px; width:calc(100% - 40px); margin:30px auto 0; border:1px solid var(--line); border-radius:12px; }
+    main { max-width:980px; margin:auto; padding:30px 20px 60px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    .card h2 { font-size:1.05rem; margin:0 0 6px; }
+    .card p { margin:0; color:var(--muted); font-size:.94rem; }
+    .note { margin-top:34px; padding:16px 20px; border-left:3px solid var(--accent); background:var(--card); border-radius:0 8px 8px 0; color:var(--muted); font-size:.92rem; }
+    footer { max-width:980px; margin:auto; padding:24px 20px 40px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="HexTube logo">
+    <strong>HexTube</strong>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="https://github.com/YashDgl/HexTube">Source</a>
+      <a href="https://github.com/YashDgl/HexTube/releases/latest">Releases</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>YouTube, with the desktop features you actually want.</h1>
+    <p>Free, open-source Windows client built around the real YouTube web app — ad-free viewing, SponsorBlock, DeArrow, every-quality downloads, and a private offline library that plays without internet.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/YashDgl/HexTube/releases/latest">Download for Windows</a>
+      <a class="btn secondary" href="https://github.com/YashDgl/HexTube">View on GitHub</a>
+    </div>
+    <img class="shot" src="home.png" alt="HexTube screenshot">
+  </section>
+
+  <main id="features">
+    <div class="grid">
+      <div class="card"><h2>Ad-free viewing</h2><p>Network-level ad blocking, player metadata stripping, and a fallback skipper.</p></div>
+      <div class="card"><h2>Downloads your way</h2><p>Choose any quality and save to your device or to HexTube's private offline library.</p></div>
+      <div class="card"><h2>Offline player</h2><p>YouTube-style controls, speed, loop, PiP, volume boost, and auto-hiding chrome.</p></div>
+      <div class="card"><h2>SponsorBlock &amp; DeArrow</h2><p>Skip sponsors and optional community titles/thumbnails, fully configurable.</p></div>
+      <div class="card"><h2>Native feel</h2><p>Toolbar, mini player, tray, media keys, sidebar Downloads tab, and an in-app updater.</p></div>
+      <div class="card"><h2>Privacy tools</h2><p>Ghost mode telemetry blocking, link sanitizing, and series/playlist resume.</p></div>
+    </div>
+
+    <div class="note">
+      <strong>Windows SmartScreen note:</strong> HexTube is currently unsigned because the free SignPath Foundation OSS program declined our visibility application. Builds are public MIT source, generated by GitHub Actions with pinned/hash-verified tools and published with SHA-256 checksums and VirusTotal scans. Verify the hash, then choose <em>More info → Run anyway</em> if you trust the release.
+    </div>
+  </main>
+
+  <footer>
+    HexTube is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by YouTube or Google. Only download content you have the rights to keep.
+    · <a href="https://github.com/YashDgl/HexTube/blob/main/PRIVACY.md">Privacy</a>
+    · <a href="https://github.com/YashDgl/HexTube/blob/main/SECURITY.md">Security</a>
+    · <a href="https://github.com/YashDgl/HexTube/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>
