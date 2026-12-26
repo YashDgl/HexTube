@@ -26,6 +26,14 @@
     .btn:hover { text-decoration:none; filter:brightness(1.12); }
     .btn.secondary { background:transparent; color:var(--fg); border-color:var(--line); }
     .shot { display:block; max-width:960px; width:calc(100% - 40px); margin:30px auto 0; border:1px solid var(--line); border-radius:12px; }
+    h2.section-title { text-align:center; font-size:clamp(1.5rem,3vw,2.1rem); margin:10px 0 8px; }
+    .section-desc { text-align:center; color:var(--muted); margin:0 auto 26px; max-width:640px; }
+    .tour { max-width:980px; margin:40px auto 0; padding:0 20px; }
+    .tour video { display:block; width:100%; max-width:960px; margin:0 auto; border:1px solid var(--line); border-radius:12px; background:#000; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-top:24px; }
+    .gallery figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .gallery img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top; }
+    .gallery figcaption { padding:10px 14px; font-size:.9rem; color:var(--muted); }
     main { max-width:980px; margin:auto; padding:30px 20px 60px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:20px; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
@@ -40,6 +48,8 @@
     <img src="logo.png" alt="HexTube logo">
     <strong>HexTube</strong>
     <nav>
+      <a href="#tour">Tour</a>
+      <a href="#gallery">Screenshots</a>
       <a href="#features">Features</a>
       <a href="https://github.com/YashDgl/HexTube">Source</a>
       <a href="https://github.com/YashDgl/HexTube/releases/latest">Releases</a>
@@ -53,7 +63,31 @@
       <a class="btn" href="https://github.com/YashDgl/HexTube/releases/latest">Download for Windows</a>
       <a class="btn secondary" href="https://github.com/YashDgl/HexTube">View on GitHub</a>
     </div>
-    <img class="shot" src="home.png" alt="HexTube screenshot">
+    <img class="shot" src="screenshots/01-home.png" alt="HexTube screenshot">
+  </section>
+
+  <section class="tour" id="tour">
+    <h2 class="section-title">Watch the HexTube tour</h2>
+    <p class="section-desc">A full walkthrough of every feature — captured from a clean demo profile with no personal data.</p>
+    <video controls preload="metadata" poster="screenshots/01-home.png" playsinline>
+      <source src="hextube-tour.mp4" type="video/mp4">
+      Your browser does not support embedded video. <a href="hextube-tour.mp4">Download the tour (MP4)</a>.
+    </video>
+  </section>
+
+  <section class="tour" id="gallery">
+    <h2 class="section-title">Screenshots</h2>
+    <p class="section-desc">Real HexTube screens, captured in the background from a fresh profile with synthetic demo content.</p>
+    <div class="gallery">
+      <figure><img src="screenshots/01-home.png" alt="HexTube home feed"><figcaption>Home feed · HexTube toolbar · sidebar Downloads tab</figcaption></figure>
+      <figure><img src="screenshots/02-watch.png" alt="HexTube watch page"><figcaption>Watch page · ad-free · SponsorBlock · compact Download button</figcaption></figure>
+      <figure><img src="screenshots/03-search.png" alt="HexTube search results"><figcaption>Search results · feed filters · DeArrow</figcaption></figure>
+      <figure><img src="screenshots/04-settings.png" alt="HexTube settings"><figcaption>Categorized settings · every preference saved locally</figcaption></figure>
+      <figure><img src="screenshots/07-downloads.png" alt="HexTube download manager"><figcaption>Download manager · every quality · progress and history</figcaption></figure>
+      <figure><img src="screenshots/05-offline-library.png" alt="HexTube offline library"><figcaption>Private offline library · plays without internet · real delete</figcaption></figure>
+      <figure><img src="screenshots/06-offline-player.png" alt="HexTube offline player"><figcaption>YouTube-style offline player · speed, loop, PiP, volume boost</figcaption></figure>
+      <figure><img src="screenshots/08-mini-player.png" alt="HexTube mini player"><figcaption>Mini player · tray · media keys · auto-updater</figcaption></figure>
+    </div>
   </section>
 
   <main id="features">

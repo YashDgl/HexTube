@@ -43,6 +43,18 @@ app.whenReady().then(async () => {
     },
   });
 
+  const captureDir = path.join(__dirname, '..', 'docs', 'screenshots');
+  const capture = process.env.HEXTUBE_CAPTURE
+    ? async (name) => {
+        try {
+          fs.mkdirSync(captureDir, { recursive: true });
+          const img = await win.webContents.capturePage();
+          fs.writeFileSync(path.join(captureDir, name), img.toPNG());
+          console.log('CAPTURED ' + name);
+        } catch (e) { console.log('CAPTURE_FAILED ' + name + ' ' + e.message); }
+      }
+    : async () => {};
+
   const results = { ok: true, issues: [] };
   const consoleErrors = [];
   win.webContents.on('console-message', (event, level, message) => {
@@ -70,9 +82,10 @@ app.whenReady().then(async () => {
     })()`, true).catch((e) => ({ error: String(e) }));
     check('home', home.bodyLen > 400, `bodyLen=${home.bodyLen}`);
     check('sidebarDownloads', home.hasDownloads && home.beforeSubs && home.afterWatchLater, JSON.stringify(home));
+    await capture('01-home.png');
 
     // 2. Search results must be visible
-    win.loadURL('https://www.youtube.com/results?search_query=music').catch(() => {});
+    win.loadURL('https://www.youtube.com/results?search_query=open+source+electron').catch(() => {});
     await sleep(20000);
     const search = await win.webContents.executeJavaScript(`(() => {
       const cards = Array.from(document.querySelectorAll('ytd-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model'))
@@ -80,6 +93,7 @@ app.whenReady().then(async () => {
       return { visibleCards: cards.length, bodyLen: (document.body.innerText||'').length };
     })()`, true).catch((e) => ({ error: String(e) }));
     check('search', search.visibleCards >= 3, JSON.stringify(search));
+    await capture('03-search.png');
 
     // 3. Watch page: compact Download button + playback
     win.loadURL('https://www.youtube.com/watch?v=jNQXAC9IVRw').catch(() => {});
@@ -98,6 +112,7 @@ app.whenReady().then(async () => {
     })()`, true).catch((e) => ({ error: String(e) }));
     check('downloadButton', watch.downloadButtons === 1 && watch.width > 30 && watch.width < 150, JSON.stringify(watch));
     check('playback', watch.ready >= 3 && !watch.adShowing, JSON.stringify(watch));
+    await capture('02-watch.png');
   } catch (err) {
     results.ok = false;
     results.issues.push(`exception: ${err.message}`);

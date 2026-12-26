@@ -10,7 +10,8 @@ A polished, unofficial Windows desktop client for YouTube, built with Electron. 
 > This project is not affiliated with, endorsed by, or sponsored by YouTube or Google. It is not an Android APK port. The original Android package is ARM-based and cannot run natively on Windows, so this app provides the closest practical desktop equivalent using YouTube's web app.
 
 <p align="center"><img src="docs/logo.png" width="96" alt="HexTube logo"></p>
-![HexTube home](docs/home.png)
+<a href="https://yashdgl.github.io/HexTube/#tour"><img src="docs/screenshots/01-home.png" alt="HexTube home"></a>
+[Watch the full feature tour →](https://yashdgl.github.io/HexTube/#tour) · [Screenshot gallery →](https://yashdgl.github.io/HexTube/#gallery)
 
 ## Highlights
 

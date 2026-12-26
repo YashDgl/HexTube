@@ -20,7 +20,10 @@
     "login-test": "electron . --login-test",
     "ui-check": "electron scripts/ui-check.js",
     "signed-in-check": "electron scripts/signed-in-check.js",
-    "watchdog": "node scripts/watchdog.js"
+    "watchdog": "node scripts/watchdog.js",
+    "promo-capture": "electron scripts/promo-capture.js",
+    "promo-video": "node scripts/promo-video.js",
+    "promo": "node scripts/promo-assets.js && electron scripts/promo-capture.js && node scripts/promo-finish.js"
   },
   "devDependencies": {
     "electron": "45.6.1",
