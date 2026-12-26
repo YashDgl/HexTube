@@ -158,7 +158,7 @@ screenshots/        generated UI reference captures
 ## FAQ — “Windows protected your PC” (SmartScreen)
 
 **Why does this warning appear?**
-HexTube is currently **unsigned**. A trusted Windows code-signing certificate costs money, and the free [SignPath Foundation](https://signpath.org/) program for open-source projects requires approval. SmartScreen warns about the missing publisher signature — it is **not** a virus detection.
+HexTube is currently **unsigned**. A trusted Windows code-signing certificate costs money, and free OSS signing programs have strict eligibility criteria — our [SignPath Foundation](https://signpath.org/) application was declined. SmartScreen warns about the missing publisher signature — it is **not** a virus detection.
 
 **How can I be sure the file is safe?**
 - The entire source is public under the MIT license and built automatically by GitHub Actions from the tagged commit.
@@ -174,11 +174,11 @@ HexTube is currently **unsigned**. A trusted Windows code-signing certificate co
    Compare it to the hash in `RELEASE_NOTES.md`.
 3. When Windows shows the warning, click **More info → Run anyway**.
 
-Signed builds are planned if the project is approved for free OSS signing via SignPath Foundation; see the [Code signing policy](#code-signing-policy) below.
+Signed builds are not currently available; see the [Code signing policy](#code-signing-policy) below.
 
 ## Code signing policy
 
-Free code signing for qualifying open-source releases is provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), once the project is approved. Signed builds are produced from the tagged source in this repository via GitHub Actions.
+HexTube was declined by the [SignPath Foundation](https://signpath.org/) free OSS signing program, so releases are distributed unsigned. To keep trust verifiable, every release is built from tagged source by GitHub Actions with pinned, hash-verified tools, publishes SHA-256 checksums, and links a VirusTotal scan. If a paid code-signing certificate is obtained in the future, signing will be added to [`.github/workflows/release.yml`](.github/workflows/release.yml).
 
 ## License
 

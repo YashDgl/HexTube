@@ -36,7 +36,7 @@ Upgrading from **YouTube Desktop**? Your sign-in, settings, and offline download
 
 ## FAQ — Windows SmartScreen warning
 
-**Why does Windows say "protected your PC"?** HexTube is unsigned. Trusted code-signing certificates cost money, and free OSS signing via SignPath Foundation requires approval. The warning is about the missing signature, **not** a malware detection.
+**Why does Windows say "protected your PC"?** HexTube is unsigned. Trusted code-signing certificates cost money, and our SignPath Foundation free OSS signing application was declined. The warning is about the missing signature, **not** a malware detection.
 
 **Safety checks:** public MIT source built by GitHub Actions from the tagged commit, published SHA-256 checksums above, a clean VirusTotal report, and no telemetry or servers (`PRIVACY.md`).
 
@@ -46,5 +46,5 @@ Upgrading from **YouTube Desktop**? Your sign-in, settings, and offline download
 Report vulnerabilities privately via GitHub Security Advisories — see `SECURITY.md`.
 
 ## Code signing policy
-Free code signing provided by SignPath.io, certificate by SignPath Foundation (subject to project approval).
+HexTube is currently unsigned (SignPath Foundation free OSS program declined our application). Releases are built from tagged source in GitHub Actions with pinned, hash-verified tools and published with SHA-256 checksums.
 
