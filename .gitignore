@@ -6,5 +6,5 @@ bin/*.exe
 .env.*
 !.env.example
 .DS_Store
-screenshots/
+/screenshots/
 scripts/*-probe.js
