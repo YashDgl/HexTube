@@ -1,7 +1,7 @@
 {
   "name": "hextube",
   "productName": "HexTube",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "HexTube — an unofficial Windows desktop client for YouTube with ad-free playback, SponsorBlock, DeArrow, offline downloads and a native-style window.",
   "main": "src/main/main.js",
   "author": "HexTube",

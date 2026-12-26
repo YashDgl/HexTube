@@ -44,11 +44,13 @@ function formatBytes(bytes) {
 }
 
 class DownloadManager extends EventEmitter {
-  constructor({ binDir, historyFile, defaultOutputDir, offlineDir, maxActive = 2 }) {
+  constructor({ binDir, historyFile, defaultOutputDir, offlineDir, maxActive = 2, cookieProvider = null, userAgent = '' }) {
     super();
     this.binDir = binDir;
     this.ytdlp = path.join(binDir, 'yt-dlp.exe');
     this.ffmpeg = path.join(binDir, 'ffmpeg.exe');
+    this.cookieProvider = cookieProvider;
+    this.userAgent = userAgent;
     this.historyFile = historyFile;
     this.defaultOutputDir = defaultOutputDir;
     this.outputDir = defaultOutputDir;
@@ -220,10 +222,22 @@ class DownloadManager extends EventEmitter {
     await this.download(job);
   }
 
+  async getCookieArgs() {
+    try {
+      const file = this.cookieProvider ? await this.cookieProvider() : '';
+      return file && fs.existsSync(file) ? ['--cookies', file] : [];
+    } catch {
+      return [];
+    }
+  }
+
   async fetchMetadata(job) {
+    const cookieArgs = await this.getCookieArgs();
     return new Promise((resolve) => {
       const args = [
         job.url,
+        ...cookieArgs,
+        ...(this.userAgent ? ['--user-agent', this.userAgent] : []),
         '--dump-single-json',
         '--no-warnings',
         '--no-playlist',
@@ -288,7 +302,8 @@ class DownloadManager extends EventEmitter {
     });
   }
 
-  download(job) {
+  async download(job) {
+    const cookieArgs = await this.getCookieArgs();
     return new Promise((resolve) => {
       const outputDir = job.offline ? this.offlineDir : this.outputDir;
       const selector = QUALITY_SELECTORS[job.quality] || QUALITY_SELECTORS.best;
@@ -296,6 +311,8 @@ class DownloadManager extends EventEmitter {
       const outputTemplate = path.join(outputDir, '%(title)s [%(id)s].%(ext)s');
       const args = [
         job.url,
+        ...cookieArgs,
+        ...(this.userAgent ? ['--user-agent', this.userAgent] : []),
         '--no-warnings',
         '--no-playlist',
         '--newline',
@@ -404,6 +421,9 @@ class DownloadManager extends EventEmitter {
           const lines = errBuffer.trim().split(/\r?\n/).filter(Boolean);
           const lastError = [...lines].reverse().find((l) => /^ERROR:/i.test(l));
           job.error = (lastError || job.error || `yt-dlp exited with code ${code}`).replace(/^ERROR:\s*/i, '');
+          if (/403|Sign in to confirm|not a bot|HTTP Error 4\d\d/i.test(job.error)) {
+            job.error += ' — Sign in to YouTube in HexTube (app menu → Sign in) and retry, or choose a lower quality.';
+          }
           this.emitJob(job);
         }
         resolve();

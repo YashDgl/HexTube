@@ -852,6 +852,7 @@ function startBrowserSignIn(rawUrl) {
         mainWindow.focus();
       }
       if (result.ok) {
+        youtubeCookieCache = { at: 0, file: '' };
         await completeBrowserSignIn();
         return;
       }
@@ -939,6 +940,7 @@ async function signOutOfYouTube() {
   if (isBrowserSignInRunning()) cancelBrowserSignIn('sign-out');
   const ses = session.fromPartition('persist:youtube');
   await clearAuthCookies(ses);
+  youtubeCookieCache = { at: 0, file: '' };
   try {
     await ses.cookies.flushStore();
     await ses.clearAuthCache();
@@ -1213,6 +1215,13 @@ async function startDownload(quality, offline = false, targetId = null) {
   if (!extractVideoId(url)) {
     toast('Open a YouTube video first, then press Download.', 'info');
     return;
+  }
+  if (!(await sessionLooksSignedIn())) {
+    youtubeCookieCache = { at: 0, file: '' };
+    toast('Sign in to YouTube for reliable downloads', 'info', {
+      label: 'Sign in',
+      action: 'sign-in',
+    });
   }
   try {
     const job = await downloadManager.start(url, quality, { offline });
@@ -1795,6 +1804,33 @@ function toast(message, type = 'info', action = null) {
 /* Downloads                                                                  */
 /* -------------------------------------------------------------------------- */
 
+let youtubeCookieCache = { at: 0, file: '' };
+
+async function youtubeCookieFile() {
+  if (youtubeCookieCache.file && Date.now() - youtubeCookieCache.at < 20000
+    && fs.existsSync(youtubeCookieCache.file)) return youtubeCookieCache.file;
+  try {
+    const ses = session.fromPartition('persist:youtube');
+    await ses.cookies.flushStore();
+    const cookies = await ses.cookies.get({ url: 'https://www.youtube.com/' });
+    const lines = ['# Netscape HTTP Cookie File'];
+    for (const c of cookies) {
+      if (!/(^|\.)youtube\.com$|(^|\.)google\.com$/.test(c.domain || '')) continue;
+      const domain = c.domain.startsWith('.') ? c.domain : `.${c.domain}`;
+      const includeSub = c.domain.startsWith('.') ? 'TRUE' : 'FALSE';
+      const secure = c.secure ? 'TRUE' : 'FALSE';
+      const expires = c.expirationDate && c.expirationDate > 0 ? Math.floor(c.expirationDate) : 0;
+      lines.push([domain, includeSub, c.path || '/', secure, expires, c.name, c.value].join('\t'));
+    }
+    const file = path.join(app.getPath('userData'), 'yt-cookies.txt');
+    fs.writeFileSync(file, lines.join('\n') + '\n', { mode: 0o600 });
+    youtubeCookieCache = { at: Date.now(), file };
+    return file;
+  } catch {
+    return '';
+  }
+}
+
 function createDownloadManager() {
   const outputDir = config.downloads.folder || defaultDownloadDir();
   downloadManager = new DownloadManager({
@@ -1802,11 +1838,22 @@ function createDownloadManager() {
     historyFile: path.join(app.getPath('userData'), 'downloads.json'),
     defaultOutputDir: outputDir,
     offlineDir: path.join(app.getPath('userData'), 'offline'),
+    cookieProvider: youtubeCookieFile,
+    userAgent: CHROME_UA,
   });
   downloadManager.setOutputDir(outputDir);
+  let lastAuthToastAt = 0;
   downloadManager.on('update', (job) => {
     if (downloadsWindow && !downloadsWindow.isDestroyed()) {
       downloadsWindow.webContents.send('downloads:update', job);
+    }
+    if (job.status === 'failed' && Date.now() - lastAuthToastAt > 60000
+      && /403|Sign in to confirm|not a bot/i.test(job.error || '')) {
+      lastAuthToastAt = Date.now();
+      toast('YouTube blocked this download — sign in and retry', 'error', {
+        label: 'Sign in',
+        action: 'sign-in',
+      });
     }
     updateDownloadBadge();
   });
@@ -2469,7 +2516,9 @@ async function scheduleSmokeTest() {
   try {
     await waitForContentLoad(25000);
     await new Promise((r) => setTimeout(r, 2500));
-    await contentView.webContents.loadURL('https://www.youtube.com/watch?v=jNQXAC9IVRw');
+    await contentView.webContents.loadURL('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+      .catch((e) => { if (!/ERR_ABORTED|-3/.test(String(e && e.message))) throw e; });
+    await waitForContentLoad(20000);
     await new Promise((r) => setTimeout(r, 7000));
     const readState = () => contentView.webContents.executeJavaScript(`(() => {
       const v = document.querySelector('video');
