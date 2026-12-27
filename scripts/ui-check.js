@@ -67,11 +67,21 @@ app.whenReady().then(async () => {
     if (!passed) { results.ok = false; results.issues.push(`${name}: ${detail}`); }
   };
 
+  const waitFor = async (script, ready, timeout = 45000) => {
+    const deadline = Date.now() + timeout;
+    let last = {};
+    while (Date.now() < deadline) {
+      last = await win.webContents.executeJavaScript(script, true).catch((e) => ({ error: String(e) }));
+      if (ready(last)) return last;
+      await sleep(2000);
+    }
+    return last;
+  };
+
   try {
     // 1. Home + sidebar Downloads shortcut
     win.loadURL('https://www.youtube.com/').catch(() => {});
-    await sleep(20000);
-    const home = await win.webContents.executeJavaScript(`(() => {
+    const home = await waitFor(`(() => {
       const ours = document.querySelector('.ytd-desktop-offline-entry');
       const wl = Array.from(document.querySelectorAll('ytd-guide-entry-renderer')).find(el => /Watch Later/i.test(el.textContent||''));
       const subs = Array.from(document.querySelectorAll('ytd-guide-entry-renderer, ytd-guide-collapsible-section-entry-renderer'))
@@ -79,26 +89,24 @@ app.whenReady().then(async () => {
       const beforeSubs = ours && subs && Boolean(ours.compareDocumentPosition(subs) & Node.DOCUMENT_POSITION_FOLLOWING);
       const afterWatchLater = !wl || Boolean(wl.compareDocumentPosition(ours) & Node.DOCUMENT_POSITION_FOLLOWING);
       return { bodyLen: (document.body.innerText||'').length, hasDownloads: Boolean(ours), beforeSubs: Boolean(beforeSubs), afterWatchLater: Boolean(afterWatchLater), signedInGuide: Boolean(wl) };
-    })()`, true).catch((e) => ({ error: String(e) }));
+    })()`, (d) => d.bodyLen > 400 && d.hasDownloads && d.beforeSubs && d.afterWatchLater);
     check('home', home.bodyLen > 400, `bodyLen=${home.bodyLen}`);
     check('sidebarDownloads', home.hasDownloads && home.beforeSubs && home.afterWatchLater, JSON.stringify(home));
     await capture('01-home.png');
 
     // 2. Search results must be visible
     win.loadURL('https://www.youtube.com/results?search_query=open+source+electron').catch(() => {});
-    await sleep(20000);
-    const search = await win.webContents.executeJavaScript(`(() => {
+    const search = await waitFor(`(() => {
       const cards = Array.from(document.querySelectorAll('ytd-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model'))
         .filter(el => el.getBoundingClientRect().height > 20);
       return { visibleCards: cards.length, bodyLen: (document.body.innerText||'').length };
-    })()`, true).catch((e) => ({ error: String(e) }));
+    })()`, (d) => d.visibleCards >= 3);
     check('search', search.visibleCards >= 3, JSON.stringify(search));
     await capture('03-search.png');
 
     // 3. Watch page: compact Download button + playback
     win.loadURL('https://www.youtube.com/watch?v=jNQXAC9IVRw').catch(() => {});
-    await sleep(20000);
-    const watch = await win.webContents.executeJavaScript(`(() => {
+    const watch = await waitFor(`(() => {
       const btns = Array.from(document.querySelectorAll('.ytd-desktop-download-btn'));
       const r = btns[0] && btns[0].getBoundingClientRect();
       const v = document.querySelector('#movie_player video');
@@ -109,7 +117,7 @@ app.whenReady().then(async () => {
         ready: v ? v.readyState : 0,
         adShowing: Boolean(document.querySelector('#movie_player.ad-showing')),
       };
-    })()`, true).catch((e) => ({ error: String(e) }));
+    })()`, (d) => d.downloadButtons === 1 && d.width > 30 && d.width < 150 && d.ready >= 3 && !d.adShowing);
     check('downloadButton', watch.downloadButtons === 1 && watch.width > 30 && watch.width < 150, JSON.stringify(watch));
     check('playback', watch.ready >= 3 && !watch.adShowing, JSON.stringify(watch));
     await capture('02-watch.png');
