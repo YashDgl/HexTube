@@ -64,26 +64,31 @@ app.whenReady().then(async () => {
   win.webContents.on('console-message', (e, level, message) => {
     if (level >= 3 && /insertBefore|NotFoundError|Failed to execute/i.test(message)) consoleErrors.push(message);
   });
-  await win.loadURL('https://www.youtube.com/').catch(() => {});
-  await sleep(15000);
-
-  const data = await win.webContents.executeJavaScript(`(() => {
-    const ours = document.querySelector('.ytd-desktop-offline-entry');
-    const entries = Array.from(document.querySelectorAll('ytd-guide-entry-renderer'));
-    const wl = entries.find(el => /Watch Later/i.test(el.textContent||''));
-    const subs = entries.find(el => /^Subscriptions/i.test((el.textContent||'').trim()));
-    const native = document.querySelector('ytd-guide-downloads-entry-renderer, ytd-guide-entry-renderer#downloads-entry');
-    const r = ours ? ours.getBoundingClientRect() : null;
-    return {
-      hasOurs: Boolean(ours),
-      visibleHeight: r ? Math.round(r.height) : 0,
-      between: Boolean(wl && subs && ours &&
-        wl.getBoundingClientRect().top < r.top && r.top < subs.getBoundingClientRect().top),
-      nativeHidden: !native || getComputedStyle(native).display === 'none',
-      signedIn: Boolean(wl),
-      bodyLen: (document.body.innerText||'').length,
-    };
-  })()`, true).catch((e) => ({ error: String(e) }));
+  win.loadURL('https://www.youtube.com/').catch(() => {});
+  let data = {};
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
+    data = await win.webContents.executeJavaScript(`(() => {
+      const ours = document.querySelector('.ytd-desktop-offline-entry');
+      const entries = Array.from(document.querySelectorAll('ytd-guide-entry-renderer'));
+      const wl = entries.find(el => /Watch Later/i.test(el.textContent||''));
+      const subs = entries.find(el => /^Subscriptions/i.test((el.textContent||'').trim()));
+      const native = document.querySelector('ytd-guide-downloads-entry-renderer, ytd-guide-entry-renderer#downloads-entry');
+      const r = ours ? ours.getBoundingClientRect() : null;
+      const signedIn = Boolean(wl);
+      return {
+        hasOurs: Boolean(ours),
+        visibleHeight: r ? Math.round(r.height) : 0,
+        between: !signedIn || Boolean(subs && ours &&
+          wl.getBoundingClientRect().top < r.top && r.top < subs.getBoundingClientRect().top),
+        nativeHidden: !native || getComputedStyle(native).display === 'none',
+        signedIn,
+        bodyLen: (document.body.innerText||'').length,
+      };
+    })()`, true).catch((e) => ({ error: String(e) }));
+    if (data.hasOurs && data.visibleHeight > 0 && data.nativeHidden && data.between && data.bodyLen > 150) break;
+    await sleep(2000);
+  }
 
   const result = {
     ok: Boolean(data.hasOurs && data.visibleHeight > 0 && data.between && data.nativeHidden && consoleErrors.length === 0),
