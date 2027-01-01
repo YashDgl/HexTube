@@ -8,3 +8,4 @@ bin/*.exe
 .DS_Store
 /screenshots/
 scripts/*-probe.js
+bin/*.new
