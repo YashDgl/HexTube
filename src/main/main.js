@@ -89,7 +89,10 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /* Global error handlers — prevent Electron from silently dying               */
 /* -------------------------------------------------------------------------- */
 
+let crashExit = false;
+
 function logFatal(label, err) {
+  if (label === 'uncaughtException') crashExit = true;
   const stack = err && err.stack ? err.stack : String(err);
   console.error(`[fatal] ${label}:`, stack);
   try {
@@ -175,6 +178,11 @@ function bootstrap() {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    if (!crashExit && !SMOKE_TEST && !SCREENSHOT && !MINI_TEST && !LOGIN_TEST) {
+      try {
+        fs.writeFileSync(path.join(app.getPath('userData'), 'intentional-exit.flag'), String(Date.now()), 'utf8');
+      } catch {}
+    }
     cancelBrowserSignIn('quit');
     forceStopBrowserSignIn();
     flushConfig();
