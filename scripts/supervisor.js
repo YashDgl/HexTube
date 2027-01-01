@@ -14,8 +14,31 @@ const SHORTCUT = path.join(os.homedir(), 'Desktop', 'HexTube.lnk');
 const FLAG = path.join(APPDATA, 'intentional-exit.flag');
 const CRASH_LOG = path.join(APPDATA, 'hextube-crash.log');
 const LOG = path.join(APPDATA, 'supervisor.log');
+const LOCK = path.join(os.tmpdir(), 'hextube-supervisor.lock');
 const INTERVAL = 3000;
 const INTENTIONAL_WINDOW = 20000;
+
+function claimSingleInstance() {
+  try {
+    if (fs.existsSync(LOCK)) {
+      const raw = fs.readFileSync(LOCK, 'utf8').trim();
+      const [pid, at] = raw.split('|');
+      const alive = pid && Number(pid) !== process.pid && /hextube|node/i.test(
+        spawnSync('tasklist.exe', ['/FI', `PID eq ${pid}`, '/NH', '/FO', 'CSV'], {
+          encoding: 'utf8', timeout: 5000, windowsHide: true,
+        }).stdout || ''
+      ) ? true : false;
+      if (alive && Number(at) && Date.now() - Number(at) < 120000) return false;
+    }
+  } catch {}
+  try { fs.writeFileSync(LOCK, `${process.pid}|${Date.now()}`, 'utf8'); } catch {}
+  return true;
+}
+
+if (!claimSingleInstance()) {
+  log('SUPERVISOR_ALREADY_RUNNING — exiting duplicate');
+  process.exit(0);
+}
 
 function log(msg) {
   try {
@@ -37,13 +60,8 @@ function wasIntentional() {
   try {
     if (!fs.existsSync(FLAG)) return false;
     const at = Number(fs.readFileSync(FLAG, 'utf8').trim());
-    if (at && Date.now() - at < INTENTIONAL_WINDOW) {
-      fs.rmSync(FLAG, { force: true });
-      return true;
-    }
-    fs.rmSync(FLAG, { force: true });
-  } catch {}
-  return false;
+    return Boolean(at && Date.now() - at < INTENTIONAL_WINDOW);
+  } catch { return false; }
 }
 
 function launch() {

@@ -187,6 +187,7 @@ Signed builds are not currently available; see the [Code signing policy](#code-s
 HexTube monitors live YouTube on its own:
 - **In-app defensive fallbacks** (`src/preload/youtube.js`): multiple text/`aria-label`/href/structural anchors, parent-checked `insertBefore`, catch-isolated injections, and mini-guide coverage so small YouTube tweaks survive without any patch.
 - **Cloud + local watchdogs (every 6 hours):** `.github/workflows/ui-watch.yml` and the Windows Scheduled Task `HexTube UI Watchdog` run `npm run ui-check` + `npm run signed-in-check`; the local task also verifies SHA-256 and installs newer releases automatically.
+- **Crash supervisor:** Windows Scheduled Task `HexTube Crash Supervisor` runs `scripts/supervisor.js` in the background, relaunching HexTube within ~3 seconds of an unexpected exit while respecting intentional closes (via `intentional-exit.flag`). Crashes are logged to `%APPDATA%\HexTube\hextube-crash.log`.
 - **Optional autonomous AI repair (`.github/workflows/auto-repair.yml`):** when a break is detected, an AI agent can patch the selectors, verify with `ui-check` + `smoke`, bump the version, tag and publish a release that your watchdog installs — no human involvement. To enable, add repository secret **`ANTHROPIC_API_KEY`** in **Settings → Secrets and variables → Actions** (optional variable `ANTHROPIC_MODEL` overrides the default model). Without the key, the workflow skips cleanly.
 
 ## Code signing policy
