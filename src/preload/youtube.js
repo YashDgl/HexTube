@@ -1144,14 +1144,27 @@ function applyCompactInline(button) {
   button.style.setProperty('white-space', 'nowrap', 'important');
 }
 
+function safeInsert(container, node, before) {
+  if (!container || !node) return false;
+  try {
+    const ref = before && before.parentElement === container ? before : null;
+    container.insertBefore(node, ref);
+    return true;
+  } catch {
+    try { container.appendChild(node); return true; } catch { return false; }
+  }
+}
+
 function removeInjectedDownloadButton() {
-  const rows = Array.from(document.querySelectorAll('#top-level-buttons-computed, #actions-inner'));
   const isVisible = (row) => {
     const r = row.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && r.top >= -40;
   };
-  const visible = Array.from(document.querySelectorAll('#top-level-buttons-computed')).find(isVisible)
-    || Array.from(document.querySelectorAll('#actions-inner')).find(isVisible);
+  const candidates = Array.from(document.querySelectorAll(
+    '#top-level-buttons-computed, #actions-inner, ytd-watch-metadata [role="group"], #actions, [aria-label="Actions"]'
+  )).filter(isVisible);
+  const visible = candidates.find((row) => Array.from(row.children).some((c) => /share/i.test(actionChildLabel(c))))
+    || candidates[0];
   for (const button of Array.from(document.querySelectorAll('.ytd-desktop-download-btn'))) {
     applyCompactInline(button);
     if (!visible || !visible.contains(button)) button.remove();
@@ -1166,8 +1179,7 @@ function removeInjectedDownloadButton() {
       child.style.setProperty('display', 'none', 'important');
     }
   }
-  const existing = visible.querySelector('.ytd-desktop-download-btn');
-  if (existing) return;
+  if (visible.querySelector('.ytd-desktop-download-btn')) return;
 
   const button = document.createElement('button');
   button.className = 'ytd-desktop-download-btn';
@@ -1181,35 +1193,14 @@ function removeInjectedDownloadButton() {
 
   const share = Array.from(visible.children).find((child) => /share/i.test(actionChildLabel(child)));
   const before = share ? share.nextSibling : (visible.querySelector('.ytd-desktop-ryd-pill') || null);
-  visible.insertBefore(button, before);
+  safeInsert(visible, button, before);
 }
 
-setInterval(removeInjectedDownloadButton, 1000);
+setInterval(() => { try { removeInjectedDownloadButton(); } catch {} }, 1000);
 
-function injectOfflineSidebarEntry() {
-  // Remove any earlier placement (e.g. inside the Subscriptions header).
-  document.querySelectorAll('.ytd-desktop-offline-entry').forEach((el) => {
-    if (el.closest('#header')) el.remove();
-  });
-  // Hide YouTube's native Downloads entry so ours is the single Downloads shortcut.
-  const nativeDownloads = document.querySelector('ytd-guide-downloads-entry-renderer');
-  document.querySelectorAll('ytd-guide-downloads-entry-renderer, ytd-guide-entry-renderer#downloads-entry')
-    .forEach((el) => el.style.setProperty('display', 'none', 'important'));
-  if (document.querySelector('.ytd-desktop-offline-entry')) return;
-
-  const entries = Array.from(document.querySelectorAll('ytd-guide-entry-renderer, yt-guide-entry-view-model'));
-  const watchLater = entries.find((el) => /Watch Later/i.test(el.textContent || ''));
-  const playlists = entries.find((el) => /Playlists/i.test(el.textContent || ''));
-  const subs = entries.find((el) => /Subscriptions/i.test(el.textContent || ''))
-    || document.querySelector('a[href="/feed/subscriptions"]');
-  const anchor = watchLater || playlists || subs;
-  if (!anchor) return;
-  const target = anchor.closest('ytd-guide-entry-renderer, yt-guide-entry-view-model, ytd-guide-collapsible-section-entry-renderer')
-    || anchor;
-  if (!target || !target.parentElement) return;
-
+function makeOfflineEntry(className, withLabel) {
   const button = document.createElement('button');
-  button.className = 'ytd-desktop-offline-entry';
+  button.className = className;
   button.type = 'button';
   button.title = 'Downloaded videos (offline library)';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1220,31 +1211,74 @@ function injectOfflineSidebarEntry() {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', 'M17 18v1H7v-1h10m1-6.5-1.4-1.4-3.1 3.1V4h-2v9.2L8.4 10.1 7 11.5l5 5 6-5z');
   svg.appendChild(path);
-  const label = document.createElement('span');
-  label.textContent = 'Downloads';
-  button.append(svg, label);
+  if (withLabel) {
+    const label = document.createElement('span');
+    label.textContent = 'Downloads';
+    button.append(svg, label);
+  } else {
+    button.appendChild(svg);
+  }
   button.addEventListener('click', () => ipcRenderer.send('nav:offlineLibrary'));
+  return button;
+}
 
-  // `before` MUST be a child of `container`, or insertBefore throws NotFoundError.
-  let container;
-  let before;
-  if (watchLater || playlists) {
-    const row = watchLater || playlists;
+function injectOfflineSidebarEntry() {
+  // Remove any earlier placement (e.g. inside the Subscriptions header).
+  document.querySelectorAll('.ytd-desktop-offline-entry').forEach((el) => {
+    if (el.closest('#header')) el.remove();
+  });
+  // Hide YouTube's native Downloads entry everywhere (full + mini guide).
+  document.querySelectorAll(
+    'ytd-guide-downloads-entry-renderer, ytd-guide-entry-renderer#downloads-entry, a[href*="/feed/downloads"]'
+  ).forEach((el) => el.style.setProperty('display', 'none', 'important'));
+
+  // Also cover the collapsed mini guide when YouTube shows it.
+  const miniGuide = document.querySelector('ytd-mini-guide-renderer, yt-mini-guide-view-model');
+  if (miniGuide && !miniGuide.querySelector('.ytd-desktop-offline-entry-mini')) {
+    const mini = makeOfflineEntry('ytd-desktop-offline-entry-mini', false);
+    mini.style.cssText = 'display:flex;align-items:center;justify-content:center;width:64px;height:64px;border:0;background:transparent;color:var(--yt-spec-text-primary,#f1f1f1);cursor:pointer;';
+    safeInsert(miniGuide, mini, miniGuide.querySelector('a[href*="/feed/downloads"]'));
+  }
+
+  if (document.querySelector('.ytd-desktop-offline-entry')) return;
+
+  // Generic anchor discovery: text, href, aria-label, then structural fallbacks.
+  const nodes = Array.from(document.querySelectorAll(
+    'ytd-guide-entry-renderer, yt-guide-entry-view-model, a[href], [role="link"], [aria-label]'
+  ));
+  const find = (re) => nodes.find((el) => re.test((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '')));
+  const watchLater = find(/Watch Later/i)
+    || document.querySelector('a[href*="watch_later"]');
+  const playlists = find(/Playlists/i)
+    || document.querySelector('a[href*="/feed/playlists"]');
+  const subs = find(/^Subscriptions/i)
+    || document.querySelector('a[href*="/feed/subscriptions"]');
+  const nativeDownloads = document.querySelector('ytd-guide-downloads-entry-renderer');
+
+  let container = null;
+  let before = null;
+  const row = watchLater || playlists;
+  if (row && row.parentElement) {
     container = row.parentElement;
     before = (nativeDownloads && nativeDownloads.parentElement === container)
       ? nativeDownloads
       : row.nextSibling;
+  } else if (subs && subs.parentElement) {
+    const section = subs.closest('ytd-guide-collapsible-section-entry-renderer');
+    container = section ? section.parentElement : subs.parentElement;
+    before = section || subs;
   } else {
-    const section = target.closest('ytd-guide-collapsible-section-entry-renderer');
-    container = section ? section.parentElement : target.parentElement;
-    before = section || target;
+    const guide = document.querySelector('#guide, ytd-guide-section-renderer, .ytd-guide-section-renderer');
+    if (guide && guide.children.length) {
+      container = guide;
+      before = find(/Shorts|Home/i)?.parentElement || guide.children[0];
+    }
   }
   if (!container) return;
-  if (before && before.parentElement !== container) before = null;
-  container.insertBefore(button, before);
+  safeInsert(container, makeOfflineEntry('ytd-desktop-offline-entry', true), before);
 }
 
-setInterval(injectOfflineSidebarEntry, 1000);
+setInterval(() => { try { injectOfflineSidebarEntry(); } catch {} }, 1000);
 
 let lastContextVideoId = null;
 
@@ -1482,20 +1516,21 @@ function playerCommand(command) {
 }
 
 function keepInjected() {
-  applyWatchChrome();
-  ensureToastRoot();
-  if (settings.returnDislike && rydData) injectRyd();
-  if (!adCssKey && settings.adFree) applyAdCss();
-  applyFeatureCss();
-  applyDeArrow();
-  applyFeedFilters();
-  applyPlayerBehavior();
-  renderSponsorMarkers();
-  injectCopyLinkButton();
-  removeInjectedDownloadButton();
-  injectOfflineSidebarEntry();
-  replaceFeedMenuDownload();
-  updateSeriesTracker();
+  const safe = (fn) => { try { fn(); } catch {} };
+  safe(applyWatchChrome);
+  safe(ensureToastRoot);
+  if (settings.returnDislike && rydData) safe(() => injectRyd());
+  if (!adCssKey && settings.adFree) safe(() => applyAdCss());
+  safe(applyFeatureCss);
+  safe(applyDeArrow);
+  safe(applyFeedFilters);
+  safe(applyPlayerBehavior);
+  safe(renderSponsorMarkers);
+  safe(injectCopyLinkButton);
+  safe(removeInjectedDownloadButton);
+  safe(injectOfflineSidebarEntry);
+  safe(replaceFeedMenuDownload);
+  safe(updateSeriesTracker);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -128,6 +128,18 @@ app.whenReady().then(async () => {
 
   check('noDomErrors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
+  if (!results.ok) {
+    results.domDump = await win.webContents.executeJavaScript(`(() => ({
+      title: document.title,
+      url: location.href,
+      guide: Array.from(document.querySelectorAll('ytd-guide-entry-renderer, yt-guide-entry-view-model, ytd-guide-downloads-entry-renderer, ytd-guide-collapsible-section-entry-renderer'))
+        .slice(0, 40).map(el => ({ tag: el.tagName.toLowerCase(), id: el.id, parent: el.parentElement && el.parentElement.tagName.toLowerCase(), text: (el.textContent||'').trim().replace(/\\s+/g,' ').slice(0,70) })),
+      actions: Array.from(document.querySelectorAll('#top-level-buttons-computed, #actions-inner'))
+        .map(row => ({ id: row.id, children: Array.from(row.children).map(c => ({ tag: c.tagName.toLowerCase(), label: c.getAttribute('aria-label')||'', text: (c.textContent||'').trim().slice(0,40) })) })),
+      bodySnippet: (document.body.innerText||'').slice(0, 600),
+    }))()`, true).catch(() => null);
+  }
+
   const out = path.join(os.tmpdir(), 'hextube-ui-check.json');
   fs.writeFileSync(out, JSON.stringify(results, null, 2), 'utf8');
   console.log('UI_CHECK ' + JSON.stringify(results));
