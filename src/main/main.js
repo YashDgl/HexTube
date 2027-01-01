@@ -85,6 +85,34 @@ const LOGIN_TEST = process.argv.includes('--login-test');
 const CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/* -------------------------------------------------------------------------- */
+/* Global error handlers — prevent Electron from silently dying               */
+/* -------------------------------------------------------------------------- */
+
+function logFatal(label, err) {
+  const stack = err && err.stack ? err.stack : String(err);
+  console.error(`[fatal] ${label}:`, stack);
+  try {
+    const logPath = path.join(app.getPath('userData'), 'hextube-crash.log');
+    fs.appendFileSync(logPath,
+      `[${new Date().toISOString()}] [fatal] ${label}\n${stack}\n\n`, 'utf8');
+  } catch {}
+}
+
+process.on('uncaughtException', (err) => {
+  logFatal('uncaughtException', err);
+  try {
+    if (!isQuitting) {
+      dialog.showErrorBox('HexTube crashed', String(err && err.message ? err.message : err));
+    }
+  } catch {}
+  try { app.quit(); } catch { process.exit(1); }
+});
+
+process.on('unhandledRejection', (reason) => {
+  logFatal('unhandledRejection', reason);
+});
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
