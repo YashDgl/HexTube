@@ -215,6 +215,7 @@ async function onReady() {
   applyAllSettings({ initial: true });
   applyLoginItem();
   setTimeout(() => runUpdateCheck(false), 8000);
+  setInterval(() => runUpdateCheck(false, true), 6 * 60 * 60 * 1000);
 
   if (SMOKE_TEST) scheduleSmokeTest();
   if (SCREENSHOT) scheduleScreenshots();
@@ -1271,17 +1272,32 @@ async function startDownload(quality, offline = false, targetId = null) {
   }
 }
 
-async function runUpdateCheck(force = false) {
+async function runUpdateCheck(force = false, interactive = true) {
   const release = await updater.check({ force, autoCheck: config.updates && config.updates.autoCheck !== false });
   if (!release) {
     if (force) toast('You are on the latest version of HexTube.', 'info');
     return null;
   }
   updateInfo = release;
-  toast(`HexTube ${release.version} is available`, 'info', {
-    label: 'Update now',
-    action: 'update-install',
-  });
+  if (interactive && mainWindow && !mainWindow.isDestroyed()) {
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'HexTube update available',
+      message: `HexTube ${release.version} is available`,
+      detail: 'Update now to download and install automatically (SHA-256 verified), or open the GitHub release page to download manually.',
+      buttons: ['Update now', 'Open download page', 'Later'],
+      defaultId: 0,
+      cancelId: 2,
+      noLink: true,
+    });
+    if (response === 0) installUpdate();
+    else if (response === 1) openExternal(release.notes || 'https://github.com/YashDgl/HexTube/releases/latest');
+  } else {
+    toast(`HexTube ${release.version} is available`, 'info', {
+      label: 'Update now',
+      action: 'update-install',
+    });
+  }
   return release;
 }
 
@@ -2172,7 +2188,7 @@ function setupIpc() {
       return null;
     }
   });
-  ipcMain.handle('updates:check', (event, force) => runUpdateCheck(Boolean(force)));
+  ipcMain.handle('updates:check', (event, force) => runUpdateCheck(Boolean(force), false));
   ipcMain.on('updates:install', () => installUpdate());
   ipcMain.handle('settings:versions', async () => ({
     app: app.getVersion(),
