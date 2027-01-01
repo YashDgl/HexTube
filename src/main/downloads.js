@@ -9,11 +9,11 @@ const readline = require('node:readline');
 
 const QUALITY_SELECTORS = {
   best: 'bv*+ba/bv*/b',
-  2160: 'bv*[height<=2160]+ba/b[height<=2160]/bv*[height<=2160]/b',
-  1440: 'bv*[height<=1440]+ba/b[height<=1440]/bv*[height<=1440]/b',
-  1080: 'bv*[height<=1080]+ba/b[height<=1080]/bv*[height<=1080]/b',
-  720: 'bv*[height<=720]+ba/b[height<=720]/bv*[height<=720]/b',
-  480: 'bv*[height<=480]+ba/b[height<=480]/bv*[height<=480]/b',
+  2160: 'bv*[height<=2160][protocol^=https]+ba[protocol^=https]/b[height<=2160][protocol^=https]/bv*[height<=2160]+ba/b[height<=2160]/bv*[height<=2160]/b',
+  1440: 'bv*[height<=1440][protocol^=https]+ba[protocol^=https]/b[height<=1440][protocol^=https]/bv*[height<=1440]+ba/b[height<=1440]/bv*[height<=1440]/b',
+  1080: 'bv*[height<=1080][protocol^=https]+ba[protocol^=https]/b[height<=1080][protocol^=https]/bv*[height<=1080]+ba/b[height<=1080]/bv*[height<=1080]/b',
+  720: 'bv*[height<=720][protocol^=https]+ba[protocol^=https]/b[height<=720][protocol^=https]/bv*[height<=720]+ba/b[height<=720]/bv*[height<=720]/b',
+  480: 'bv*[height<=480][protocol^=https]+ba[protocol^=https]/b[height<=480][protocol^=https]/bv*[height<=480]+ba/b[height<=480]/bv*[height<=480]/b',
   audio: 'ba/b',
 };
 
@@ -26,6 +26,13 @@ const QUALITY_LABELS = {
   480: '480p',
   audio: 'Audio only (MP3)',
 };
+
+// YouTube rotates player clients and sometimes returns only storyboards on the
+// default client. Trying several clients in order recovers full format lists.
+const PLAYER_CLIENT_ARGS = [
+  '--extractor-args',
+  'youtube:player_client=tv_embedded,visionos,android_vr,web_safari,tv,web',
+];
 
 function stripAnsi(str) {
   return String(str).replace(/\u001b\[[0-9;]*m/g, '');
@@ -251,6 +258,7 @@ class DownloadManager extends EventEmitter {
       const args = [
         job.url,
         ...cookieArgs,
+        ...PLAYER_CLIENT_ARGS,
         ...(this.userAgent ? ['--user-agent', this.userAgent] : []),
         '--dump-single-json',
         '--no-warnings',
@@ -326,6 +334,7 @@ class DownloadManager extends EventEmitter {
       const args = [
         job.url,
         ...cookieArgs,
+        ...PLAYER_CLIENT_ARGS,
         ...(this.userAgent ? ['--user-agent', this.userAgent] : []),
         '--no-warnings',
         '--no-playlist',
@@ -435,8 +444,10 @@ class DownloadManager extends EventEmitter {
           const lines = errBuffer.trim().split(/\r?\n/).filter(Boolean);
           const lastError = [...lines].reverse().find((l) => /^ERROR:/i.test(l));
           job.error = (lastError || job.error || `yt-dlp exited with code ${code}`).replace(/^ERROR:\s*/i, '');
-          if (/403|Sign in to confirm|not a bot|HTTP Error 4\d\d/i.test(job.error)) {
-            job.error += ' — Sign in to YouTube in HexTube (app menu → Sign in) and retry, or choose a lower quality.';
+          if (/403|Forbidden/i.test(job.error)) {
+            job.error += ' — YouTube is blocking automated media downloads from this network (PO-token enforcement). Try again later, or play the video inside HexTube.';
+          } else if (/Sign in to confirm|not a bot|HTTP Error 4\d\d/i.test(job.error)) {
+            job.error += ' — Click retry, or choose a lower quality.';
           }
           this.emitJob(job);
         }

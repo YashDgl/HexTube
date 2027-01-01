@@ -1248,13 +1248,6 @@ async function startDownload(quality, offline = false, targetId = null) {
     toast('Open a YouTube video first, then press Download.', 'info');
     return;
   }
-  if (!(await sessionLooksSignedIn())) {
-    youtubeCookieCache = { at: 0, file: '' };
-    toast('Sign in to YouTube for reliable downloads', 'info', {
-      label: 'Sign in',
-      action: 'sign-in',
-    });
-  }
   try {
     const job = await downloadManager.start(url, quality, { offline });
     openDownloadsWindow();
@@ -1838,6 +1831,15 @@ function toast(message, type = 'info', action = null) {
 
 let youtubeCookieCache = { at: 0, file: '' };
 
+// Export ONLY anonymous visitor cookies to yt-dlp. Signed-in auth cookies make
+// YouTube return SABR storyboard-only player responses to yt-dlp (zero media
+// formats -> "Requested format is not available"), while visitor cookies give
+// full format lists and avoid bot checks.
+const VISITOR_COOKIES = new Set([
+  'VISITOR_INFO1_LIVE', 'VISITOR_PRIVACY_METADATA', 'PREF',
+  '__Secure-YNID', '__Secure-ROLLOUT_TOKEN', 'YSC', 'GPS', 'CONSISTENCY',
+]);
+
 async function youtubeCookieFile() {
   if (youtubeCookieCache.file && Date.now() - youtubeCookieCache.at < 20000
     && fs.existsSync(youtubeCookieCache.file)) return youtubeCookieCache.file;
@@ -1847,6 +1849,7 @@ async function youtubeCookieFile() {
     const cookies = await ses.cookies.get({ url: 'https://www.youtube.com/' });
     const lines = ['# Netscape HTTP Cookie File'];
     for (const c of cookies) {
+      if (!VISITOR_COOKIES.has(c.name)) continue;
       if (!/(^|\.)youtube\.com$|(^|\.)google\.com$/.test(c.domain || '')) continue;
       const domain = c.domain.startsWith('.') ? c.domain : `.${c.domain}`;
       const includeSub = c.domain.startsWith('.') ? 'TRUE' : 'FALSE';
@@ -1916,10 +1919,7 @@ function createDownloadManager() {
     if (job.status === 'failed' && Date.now() - lastAuthToastAt > 60000
       && /403|Sign in to confirm|not a bot/i.test(job.error || '')) {
       lastAuthToastAt = Date.now();
-      toast('YouTube blocked this download — sign in and retry', 'error', {
-        label: 'Sign in',
-        action: 'sign-in',
-      });
+      toast('YouTube blocked this download — retry or choose a lower quality', 'error');
     }
     updateDownloadBadge();
   });
