@@ -175,7 +175,7 @@ HexTube is currently **unsigned**. A trusted Windows code-signing certificate co
 1. Download **only** from the [GitHub Releases](https://github.com/YashDgl/HexTube/releases) page — avoid third-party mirrors.
 2. Optionally verify the checksum in PowerShell:
    ```powershell
-   Get-FileHash .\HexTube-Setup-1.0.0.exe -Algorithm SHA256
+   Get-FileHash .\HexTube-Setup-1.0.1.exe -Algorithm SHA256
    ```
    Compare it to the hash in `RELEASE_NOTES.md`.
 3. When Windows shows the warning, click **More info → Run anyway**.
